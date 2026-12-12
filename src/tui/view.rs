@@ -350,7 +350,7 @@ fn overview(f: &mut Frame, area: Rect, app: &App, t: &Theme, now: DateTime<Local
     if rows.is_empty() {
         let text = if app.model.sessions.is_empty() {
             format!(
-                " nothing recorded yet – start `hedge run` and point your agent at {}",
+                " nothing recorded yet – turn Hedge on with `hedge on` (other agents: point them at {})",
                 app.base
             )
         } else {
@@ -2335,7 +2335,7 @@ mod tests {
         has(
             &screen,
             &[
-                "start `hedge run` and point your agent at http://127.0.0.1:18765",
+                "turn Hedge on with `hedge on` (other agents: point them at http://127.0.0.1:18765)",
                 "CHAIN ? no public key",
             ],
         );

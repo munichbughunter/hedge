@@ -586,7 +586,7 @@ impl App {
         match &self.link {
             Link::Down(_) => self.say(
                 format!(
-                    "hedge is not reachable at {} – is `hedge run` running?",
+                    "hedge is not reachable at {} – `hedge status` says why",
                     self.base
                 ),
                 Tone::Bad,

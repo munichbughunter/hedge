@@ -379,8 +379,8 @@ pub(super) async fn enable(config_path: &Path, opts: EnableOpts, upgrade: bool) 
         Live::NotRunning => note(
             "hedge",
             format!(
-                "is not running – {} starts presidio with it",
-                "hedge run".cyan()
+                "is not running – {} starts it, and presidio with it",
+                "hedge on".cyan()
             ),
         ),
     }
@@ -392,7 +392,7 @@ pub(super) async fn enable(config_path: &Path, opts: EnableOpts, upgrade: bool) 
         println!(
             "  See what it finds in real traffic with {} and {}, try a text with",
             "hedge report".cyan(),
-            "hedge tail -f".cyan()
+            "hedge watch".cyan()
         );
         println!(
             "  {}, then set {} in the config.",
@@ -1074,7 +1074,7 @@ pub(super) async fn doctor(cfg: &Config) -> usize {
                                 format!("the container {CONTAINER} is {}", c.status),
                             );
                             fix(&format!(
-                                "{} start {CONTAINER}   (`hedge run` does this on its own)",
+                                "{} start {CONTAINER}   (Hedge does this on its own when it starts)",
                                 sidecar.runtime()
                             ));
                             return problems;
