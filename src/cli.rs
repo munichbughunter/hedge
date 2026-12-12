@@ -26,6 +26,8 @@ use crate::tools::ToolPolicy;
 use crate::witness::{self, Anchor, Bundle, Entry, FindingRecord, VerifyReport};
 
 mod presidio;
+mod service;
+mod settings;
 
 pub(crate) type Result<T> = std::result::Result<T, Box<dyn Error>>;
 
@@ -33,12 +35,12 @@ pub(crate) type Result<T> = std::result::Result<T, Box<dyn Error>>;
 #[command(
     name = "hedge",
     version,
-    about = "AI Guard Proxy – sieht, was dein Coding-Agent mit der LLM-API austauscht, hält Secrets zurück, prüft Tool-Aufrufe und bezeugt alles.",
+    about = "AI Guard Proxy – sees what your coding agent exchanges with the LLM API, holds back secrets, checks tool calls and records everything.",
     long_about = None,
-    after_help = "Quickstart:\n  hedge init --claude-code   # Config + Schlüssel anlegen, Claude Code umbiegen\n  hedge run                  # Proxy starten\n  hedge watch                # zuschauen und freigeben (TUI)\n  hedge presidio enable      # optional: Namen und Telefonnummern erkennen\n\nWenn ein Tool-Aufruf eine Freigabe braucht, fragt Hedge in der Agent-Session:\n  approve <id>               # dort antworten – oder im Terminal:\n  hedge approvals            # was wartet?\n  hedge approve <id>         # freigeben   |   hedge deny <id>"
+    after_help = "Quickstart:\n  hedge init --claude-code   # create config and keys, set Claude Code up\n  hedge on                   # start Hedge (now and at every login), point Claude Code at it\n  hedge watch                # watch and approve (terminal view)\n  hedge off                  # work without Hedge\n  hedge presidio enable      # optional: detect names and phone numbers\n\nSomething wrong? `hedge status` says what and names the next step.\n\nWhen a tool call needs approval, Hedge asks in the agent session:\n  approve <id>               # answer there – or in the terminal:\n  hedge approvals            # what is waiting?\n  hedge approve <id>         # approve   |   hedge deny <id>"
 )]
 pub struct Cli {
-    /// Pfad zur hedge.toml (Standard: ~/.hedge/hedge.toml)
+    /// Path to hedge.toml (default: ~/.hedge/hedge.toml)
     #[arg(short, long, global = true, env = "HEDGE_CONFIG")]
     pub config: Option<PathBuf>,
 
@@ -49,84 +51,104 @@ pub struct Cli {
 /// Wie die Steuer-API eines laufenden Hedge erreicht wird.
 #[derive(Args, Debug, Clone, Default)]
 pub struct Remote {
-    /// Adresse eines laufenden Hedge (Standard: aus der Config)
+    /// Address of a running Hedge (default: from the config)
     #[arg(long, env = "HEDGE_URL")]
     pub url: Option<String>,
-    /// Steuer-Token (Standard: Datei aus der Config)
+    /// Control token (default: the file named in the config)
     #[arg(long, env = "HEDGE_CONTROL_TOKEN", hide_env_values = true)]
     pub token: Option<String>,
 }
 
 #[derive(Subcommand, Debug)]
 pub enum Command {
-    /// Proxy starten (Standard, wenn kein Kommando angegeben ist)
+    /// Turn Hedge on: start it in the background (now and at every login),
+    /// then point Claude Code at it
+    On,
+    /// Turn Hedge off: point Claude Code back at Anthropic, then stop Hedge
+    Off,
+    /// Run the proxy in this terminal (the default without a command); for development and containers
     Run,
-    /// Config, Signierschlüssel, Steuer-Token und Witness anlegen
+    /// Create the config, signing key, control token and witness
     Init {
-        /// Zielverzeichnis (Standard: ~/.hedge)
+        /// Target directory (default: ~/.hedge)
         #[arg(long)]
         dir: Option<PathBuf>,
-        /// ANTHROPIC_BASE_URL in ~/.claude/settings.json eintragen
+        /// Set Claude Code up for Hedge: asks whether Hedge should start at login
         #[arg(long)]
         claude_code: bool,
-        /// Vorhandene hedge.toml überschreiben (Schlüssel werden nie überschrieben)
+        /// Overwrite an existing hedge.toml (keys are never overwritten)
         #[arg(long)]
         force: bool,
-        /// Nur Signierschlüssel und Steuer-Token anlegen, falls sie fehlen,
-        /// keine hedge.toml: an den Pfaden der Config, mit --dir in diesem
-        /// Verzeichnis (für Container und systemd)
+        /// Only create the signing key and control token if they are missing,
+        /// no hedge.toml: at the paths from the config, or with --dir in that
+        /// directory (for containers and systemd)
         #[arg(long, conflicts_with_all = ["claude_code", "force"])]
         keys_only: bool,
+        /// Start Hedge now and at every login, without asking (same as `hedge on`)
+        #[arg(long, requires = "claude_code", conflicts_with = "no_service")]
+        service: bool,
+        /// Do not start Hedge at login and do not ask; you start it with `hedge run`
+        #[arg(long, requires = "claude_code")]
+        no_service: bool,
     },
-    /// Config lesen, validieren und zusammenfassen
+    /// Read, validate and summarise the config
     Check,
-    /// Umgebung prüfen: Config, Port, Upstreams, Schlüssel, Kette, Agent-Setup
+    /// Check the setup: config, port, upstreams, keys, chain, background process, Claude Code
     Doctor,
-    /// Zustand des laufenden Proxys (Modus, Zähler, Budget, offene Freigaben)
+    /// Is Hedge on, and does Claude Code go through it? Then mode, counters, budget, open approvals
     Status {
         #[command(flatten)]
         remote: Remote,
         #[arg(long)]
         json: bool,
     },
-    /// Bereitschaft prüfen (für Healthchecks): Exit-Code 0, wenn Hedge
-    /// Anfragen so bedient, wie die Config es verlangt, sonst 1 mit dem Grund
+    /// Show what Hedge wrote while running in the background
+    Logs {
+        /// Keep watching
+        #[arg(short, long)]
+        follow: bool,
+        /// Number of lines
+        #[arg(short = 'n', long, default_value_t = 50)]
+        lines: usize,
+    },
+    /// Check readiness (for health checks): exit code 0 if Hedge serves
+    /// requests the way the config demands, otherwise 1 with the reason
     Ready {
-        /// Adresse eines laufenden Hedge (Standard: server.listen aus der Config)
+        /// Address of a running Hedge (default: server.listen from the config)
         #[arg(long, env = "HEDGE_URL")]
         url: Option<String>,
     },
-    /// Letzte Einträge des Witness lesbar anzeigen
+    /// Show the latest witness entries in readable form
     Tail {
-        /// Anzahl Einträge
+        /// Number of entries
         #[arg(short = 'n', long, default_value_t = 20)]
         lines: usize,
-        /// Weiter zuschauen (wie tail -f)
+        /// Keep watching (like tail -f)
         #[arg(short, long)]
         follow: bool,
-        /// Nur Einträge dieser Session (Präfix genügt)
+        /// Only entries of this session (a prefix is enough)
         #[arg(long)]
         session: Option<String>,
-        /// Nur Auffälliges: Funde, gestoppte oder markierte Tool-Aufrufe, Blocks
+        /// Only what stands out: findings, stopped or flagged tool calls, blocks
         #[arg(short, long)]
         alerts: bool,
-        /// Jede Fundstelle und jeden Tool-Aufruf einzeln zeigen
+        /// Show every finding and every tool call on its own line
         #[arg(short, long)]
         verbose: bool,
-        /// Rohe JSON-Zeilen statt Tabelle
+        /// Raw JSON lines instead of a table
         #[arg(long)]
         json: bool,
         #[command(flatten)]
         remote: Remote,
     },
-    /// Live-Ansicht im Terminal: Sessions, Freigaben per Taste, Live-Strom
+    /// Live view in the terminal: sessions, approvals by key, live stream
     Watch {
         #[command(flatten)]
         remote: Remote,
     },
-    /// Agent-Sessions mit Anfragen, Tokens, Funden und Tool-Aufrufen
+    /// Agent sessions with requests, tokens, findings and tool calls
     Sessions {
-        /// Zeitfenster, z. B. 30m, 24h, 7d (Standard: alles)
+        /// Time window, e.g. 30m, 24h, 7d (default: everything)
         #[arg(long)]
         since: Option<String>,
         #[arg(long)]
@@ -134,94 +156,94 @@ pub enum Command {
         #[command(flatten)]
         remote: Remote,
     },
-    /// Zusammenfassung über alle Anfragen (für Admins)
+    /// Summary over all requests (for admins)
     Report {
-        /// Zeitfenster, z. B. 30m, 24h, 7d (Standard: alles)
+        /// Time window, e.g. 30m, 24h, 7d (default: everything)
         #[arg(long)]
         since: Option<String>,
-        /// Als JSON ausgeben
+        /// Print as JSON
         #[arg(long)]
         json: bool,
         #[command(flatten)]
         remote: Remote,
     },
-    /// Angehaltene Tool-Aufrufe anzeigen, die auf Freigabe warten
+    /// Show held tool calls that wait for approval
     Approvals {
         #[command(flatten)]
         remote: Remote,
         #[arg(long)]
         json: bool,
     },
-    /// Einen angehaltenen Tool-Aufruf freigeben
+    /// Approve a held tool call
     Approve {
         id: String,
         #[command(flatten)]
         remote: Remote,
     },
-    /// Einen angehaltenen Tool-Aufruf ablehnen
+    /// Reject a held tool call
     Deny {
         id: String,
         #[command(flatten)]
         remote: Remote,
     },
-    /// Aktive Tool-Regeln anzeigen oder einen Aufruf dagegen testen
+    /// Show the active tool rules, or test a call against them
     Rules {
-        /// Auch die Regex-Muster anzeigen
+        /// Show the regex patterns too
         #[arg(long)]
         patterns: bool,
         #[command(subcommand)]
         command: Option<RulesCommand>,
     },
-    /// Witness-Kette offline prüfen (Hashes, Sequenz, Signaturen)
+    /// Verify the witness chain offline (hashes, sequence, signatures)
     Verify {
-        /// Witness-Datei (Standard: aus Config)
+        /// Witness file (default: from the config)
         #[arg(long)]
         witness: Option<PathBuf>,
-        /// Öffentlicher Schlüssel, .pub oder .key (Standard: aus Config)
+        /// Public key, .pub or .key (default: from the config)
         #[arg(long)]
         key: Option<PathBuf>,
-        /// Ein exportiertes Bundle prüfen statt der lokalen Kette
+        /// Verify an exported bundle instead of the local chain
         #[arg(long)]
         bundle: Option<PathBuf>,
-        /// Anker `seq:hash` (von `hedge head`), der in der Kette liegen muss
+        /// Anchor `seq:hash` (from `hedge head`) that must be part of the chain
         #[arg(long)]
         anchor: Option<String>,
     },
-    /// Aktuellen Kopf der Kette als Anker ausgeben (zum externen Aufbewahren)
+    /// Print the current head of the chain as an anchor (to keep somewhere else)
     Head,
-    /// Aktives Witness-Segment ablegen und ein neues beginnen (Kette läuft weiter)
+    /// Close the active witness segment and begin a new one (the chain continues)
     Rotate {
         #[command(flatten)]
         remote: Remote,
     },
-    /// Einen prüfbaren Auszug der Kette exportieren
+    /// Export a verifiable excerpt of the chain
     Export {
-        /// Alle Einträge einer Session (Präfix genügt)
+        /// All entries of one session (a prefix is enough)
         #[arg(long)]
         session: Option<String>,
-        /// Die letzten N Einträge
+        /// The last N entries
         #[arg(long)]
         last: Option<usize>,
-        /// Zieldatei
+        /// Output file
         #[arg(short, long)]
         output: PathBuf,
     },
-    /// Clients für den Central-Mode verwalten
+    /// Manage clients for central mode
     Client {
         #[command(subcommand)]
         command: ClientCommand,
     },
-    /// Presidio (Namen, Telefonnummern): einschalten, prüfen, ausprobieren
+    /// Presidio (names, phone numbers): enable, check, try out
     Presidio {
         #[command(subcommand)]
         command: PresidioCommand,
     },
-    /// Dateien für den zentralen Betrieb schreiben
+    /// Write the files for central operation
     Deploy {
         #[command(subcommand)]
         command: DeployCommand,
     },
-    /// Admins der Steuer-API verwalten (Freigaben tragen ihren Namen)
+    /// Manage admins of the control API (approvals carry their name)
     Admin {
         #[command(subcommand)]
         command: AdminCommand,
@@ -230,56 +252,56 @@ pub enum Command {
 
 #[derive(Subcommand, Debug)]
 pub enum PresidioCommand {
-    /// Einschalten: Image holen, Container starten, prüfen, in die Config eintragen
+    /// Enable: get the image, start the container, check it, write it into the config
     Enable {
-        /// Image auf diesem Rechner bauen, statt es aus der Registry zu holen
+        /// Build the image on this machine instead of pulling it from the registry
         #[arg(long)]
         build: bool,
-        /// Anderes Image verwenden, z. B. aus der eigenen Registry
+        /// Use another image, e.g. from your own registry
         #[arg(long)]
         image: Option<String>,
-        /// Port auf 127.0.0.1 (Standard: 5002)
+        /// Port on 127.0.0.1 (default: 5002)
         #[arg(long)]
         port: Option<u16>,
     },
-    /// Zustand: bereit oder nicht, warum, und welcher Befehl hilft
+    /// State: ready or not, why, and which command helps
     Status {
         #[command(flatten)]
         remote: Remote,
         #[arg(long)]
         json: bool,
     },
-    /// Einen Text analysieren: was findet Presidio, was würde Hedge melden
+    /// Analyse a text: what Presidio finds and what Hedge would report
     Test {
-        /// Der Text (ohne Angabe: von der Standardeingabe)
+        /// The text (without it: read from standard input)
         text: Vec<String>,
-        /// Sprache festlegen, statt sie erkennen zu lassen
+        /// Set the language instead of detecting it
         #[arg(short, long)]
         language: Option<String>,
         #[arg(long)]
         json: bool,
     },
-    /// Ausgabe des Containers anzeigen
+    /// Show the output of the container
     Logs {
-        /// Weiter zuschauen
+        /// Keep watching
         #[arg(short, long)]
         follow: bool,
-        /// Anzahl Zeilen
+        /// Number of lines
         #[arg(short = 'n', long, default_value_t = 50)]
         lines: usize,
     },
-    /// Container auf das Image bringen, das zu dieser Hedge-Version gehört
+    /// Bring the container to the image that belongs to this Hedge version
     Upgrade {
-        /// Image auf diesem Rechner bauen
+        /// Build the image on this machine
         #[arg(long)]
         build: bool,
-        /// Image neu aus der Registry holen, auch wenn es schon da ist
+        /// Pull the image again from the registry, even if it is already here
         #[arg(long)]
         pull: bool,
     },
-    /// Ausschalten und den Container anhalten
+    /// Disable and stop the container
     Disable {
-        /// Container löschen statt nur anhalten
+        /// Remove the container instead of only stopping it
         #[arg(long)]
         remove: bool,
     },
@@ -287,21 +309,21 @@ pub enum PresidioCommand {
 
 #[derive(Subcommand, Debug)]
 pub enum DeployCommand {
-    /// Compose-Verzeichnis für den zentralen Betrieb: Hedge, Presidio, Grafana
+    /// Compose directory for central operation: Hedge, Presidio, Grafana
     Compose {
-        /// Zielverzeichnis
+        /// Target directory
         #[arg(short, long, default_value = "hedge-central")]
         output: PathBuf,
-        /// Client gleich mit anlegen (mehrfach möglich); das Token wird einmal gezeigt
+        /// Create a client along with it (repeatable); its token is shown once
         #[arg(long = "client", value_name = "NAME")]
         clients: Vec<String>,
-        /// Grafana mit Dashboard und Alerts einschalten
+        /// Enable Grafana with dashboard and alerts
         #[arg(long)]
         observability: bool,
-        /// Caddy für TLS davorschalten (Zertifikat und Name stehen in .env)
+        /// Put Caddy in front for TLS (certificate and name are in .env)
         #[arg(long)]
         tls: bool,
-        /// Vorhandenes Verzeichnis auffrischen (hedge.toml und .env bleiben)
+        /// Refresh an existing directory (hedge.toml and .env are kept)
         #[arg(long)]
         force: bool,
     },
@@ -309,39 +331,39 @@ pub enum DeployCommand {
 
 #[derive(Subcommand, Debug)]
 pub enum RulesCommand {
-    /// Prüfen, welche Regel bei einem Tool-Aufruf greifen würde
+    /// Check which rule would apply to a tool call
     Test {
-        /// Tool-Name, z. B. Bash
+        /// Tool name, e.g. Bash
         tool: String,
-        /// Eingabe des Tools (bei Bash der Befehl)
+        /// Input of the tool (for Bash: the command)
         input: Vec<String>,
     },
 }
 
 #[derive(Subcommand, Debug)]
 pub enum ClientCommand {
-    /// Neuen Client anlegen: erzeugt ein Token und trägt den Hash in die Config ein
+    /// Add a client: creates a token and writes its hash into the config
     Add {
         name: String,
-        /// Config nicht anfassen, nur Token und TOML-Block ausgeben
-        /// (für Configs, die aus Git oder einer ConfigMap kommen)
+        /// Leave the config alone, only print the token and the TOML block
+        /// (for configs that come from Git or a ConfigMap)
         #[arg(long)]
         print: bool,
-        /// Letzter gültiger Tag, JJJJ-MM-TT (UTC)
+        /// Last valid day, YYYY-MM-DD (UTC)
         #[arg(long)]
         expires: Option<String>,
-        /// Eigenes Tagesbudget in Tokens statt [budget] daily_tokens
+        /// Own daily budget in tokens instead of [budget] daily_tokens
         #[arg(long)]
         daily_tokens: Option<u64>,
     },
-    /// Bekannte Clients auflisten
+    /// List the known clients
     List,
-    /// Client entfernen; sein Token gilt sofort nicht mehr
+    /// Remove a client; its token stops working at once
     Remove { name: String },
-    /// Neues Token für einen Client; das alte gilt sofort nicht mehr
+    /// New token for a client; the old one stops working at once
     Rotate {
         name: String,
-        /// Config nicht anfassen, nur Token und Hash ausgeben
+        /// Leave the config alone, only print the token and the hash
         #[arg(long)]
         print: bool,
     },
@@ -349,21 +371,21 @@ pub enum ClientCommand {
 
 #[derive(Subcommand, Debug)]
 pub enum AdminCommand {
-    /// Neuen Admin anlegen: erzeugt ein Token und trägt den Hash in die Config ein
+    /// Add an admin: creates a token and writes its hash into the config
     Add {
         name: String,
-        /// Config nicht anfassen, nur Token und TOML-Block ausgeben
+        /// Leave the config alone, only print the token and the TOML block
         #[arg(long)]
         print: bool,
     },
-    /// Bekannte Admins auflisten
+    /// List the known admins
     List,
-    /// Admin entfernen; sein Token gilt sofort nicht mehr
+    /// Remove an admin; their token stops working at once
     Remove { name: String },
-    /// Neues Token für einen Admin; das alte gilt sofort nicht mehr
+    /// New token for an admin; the old one stops working at once
     Rotate {
         name: String,
-        /// Config nicht anfassen, nur Token und Hash ausgeben
+        /// Leave the config alone, only print the token and the hash
         #[arg(long)]
         print: bool,
     },
@@ -374,6 +396,9 @@ pub async fn run(cli: Cli) -> Result<i32> {
     let config_path = config::resolve_config_path(cli.config.as_deref());
     match cli.command.unwrap_or(Command::Run) {
         Command::Run => cmd_run(&config_path).await,
+        Command::On => service::cmd_on(&config_path).await,
+        Command::Off => service::cmd_off(&config_path).await,
+        Command::Logs { follow, lines } => service::cmd_logs(follow, lines).await,
         Command::Init {
             keys_only: true,
             dir,
@@ -384,7 +409,16 @@ pub async fn run(cli: Cli) -> Result<i32> {
             claude_code,
             force,
             keys_only: false,
-        } => cmd_init(dir, claude_code, force, &config_path),
+            service,
+            no_service,
+        } => {
+            let login = match (service, no_service) {
+                (true, _) => AtLogin::Yes,
+                (_, true) => AtLogin::No,
+                _ => AtLogin::Ask,
+            };
+            cmd_init(dir, claude_code, force, login, &config_path).await
+        }
         Command::Ready { url } => cmd_ready(&config_path, url).await,
         Command::Rotate { remote } => cmd_rotate(&config_path, remote).await,
         Command::Admin { command } => cmd_admin(&config_path, command),
@@ -483,6 +517,8 @@ pub async fn run(cli: Cli) -> Result<i32> {
 // ---------- run ----------
 
 async fn cmd_run(config_path: &Path) -> Result<i32> {
+    // Unter einem Dienst gibt es kein Terminal: Alles geht in die Logdatei.
+    let log_file = service::redirect_output_to_log();
     let cfg = load_or_hint(config_path)?;
     init_tracing(&cfg);
 
@@ -491,7 +527,16 @@ async fn cmd_run(config_path: &Path) -> Result<i32> {
             .await
             .map_err(|e| format!("cannot listen on {addr}: {e}"))
     };
-    let listener = bind(cfg.server.listen.clone()).await?;
+    let listener = match bind(cfg.server.listen.clone()).await {
+        Ok(l) => l,
+        Err(e) => {
+            // Der Port ist belegt – von einem Hedge? Dann das sagen.
+            return Err(match service::already_running(&cfg).await {
+                Some(sentence) => sentence.into(),
+                None => e.into(),
+            });
+        }
+    };
     let addr = listener.local_addr()?;
     // Die Steuer-API bekommt ihre eigene Adresse, wenn die Config es will.
     let control = match cfg.control_listen() {
@@ -504,6 +549,12 @@ async fn cmd_run(config_path: &Path) -> Result<i32> {
     };
     let pretty = cfg.log.format == LogFormat::Pretty;
     let state = Arc::new(AppState::from_config(cfg)?);
+    service::write_runtime(
+        config_path,
+        &addr.to_string(),
+        control_addr.map(|a| a.to_string()).as_deref(),
+    );
+    let log_keeper = log_file.map(service::spawn_log_keeper);
 
     let rt = state.runtime();
     state.record_event(
@@ -604,6 +655,10 @@ async fn cmd_run(config_path: &Path) -> Result<i32> {
     };
     reloader.abort();
     supervisor.abort();
+    if let Some(k) = log_keeper {
+        k.abort();
+    }
+    service::remove_runtime(config_path);
 
     state.record_event("stop", how);
     if let Some(t) = state.telemetry() {
@@ -616,8 +671,11 @@ async fn cmd_run(config_path: &Path) -> Result<i32> {
 fn init_tracing(cfg: &Config) {
     let filter =
         EnvFilter::try_from_default_env().unwrap_or_else(|_| EnvFilter::new(cfg.log.level.clone()));
+    // Farben nur für ein Terminal, nie für eine Logdatei oder eine Pipe.
+    let ansi = std::io::stdout().is_terminal() && std::env::var_os("NO_COLOR").is_none();
     let builder = tracing_subscriber::fmt()
         .with_env_filter(filter)
+        .with_ansi(ansi)
         .with_target(false);
     match cfg.log.format {
         LogFormat::Pretty => builder.init(),
@@ -686,24 +744,39 @@ fn print_banner(
         println!("  also        {extra}");
     }
     println!();
+    // Im Hintergrund gestartet: Wohin Claude Code zeigt, entscheidet
+    // `hedge on` gleich nach diesem Start. Der Stand von jetzt wäre falsch.
+    if std::env::var_os(service::LOG_ENV).is_some() {
+        return;
+    }
     let expected = agent_url(cfg);
-    match claude_settings_url() {
-        Some(url) if url.trim_end_matches('/') == expected => {
+    let target = settings::base_url(&settings::path())
+        .map(|url| settings::classify(url.as_deref(), cfg, &expected));
+    match target {
+        Ok(settings::Target::Here(_)) => {
             println!("  claude code {} settings.json points here", ok());
         }
-        Some(url) => {
+        Ok(settings::Target::Moved(url) | settings::Target::Foreign(url)) => {
             println!(
                 "  claude code {} settings.json points to {url}, not here",
                 fail()
             );
-            println!("              → {}", "hedge init --claude-code".cyan());
+            println!("              → {}", "hedge status".cyan());
         }
-        None => println!(
-            "  agent setup {}",
-            format!("export ANTHROPIC_BASE_URL={expected}").cyan()
-        ),
+        Ok(settings::Target::Direct) => {
+            println!(
+                "  claude code {} goes past Hedge → {}",
+                "!".yellow(),
+                "hedge on".cyan()
+            );
+            println!(
+                "  other agent {}",
+                format!("export ANTHROPIC_BASE_URL={expected}").cyan()
+            );
+        }
+        Err(e) => println!("  claude code {} {e}", fail()),
     }
-    println!("  watch       {}", "hedge tail -f".cyan());
+    println!("  watch       {}", "hedge watch".cyan());
     println!();
 }
 
@@ -784,7 +857,36 @@ async fn shutdown_signal() {
 
 // ---------- init ----------
 
-fn cmd_init(dir: Option<PathBuf>, claude_code: bool, force: bool, effective: &Path) -> Result<i32> {
+/// Soll `hedge init --claude-code` Hedge beim Login starten?
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum AtLogin {
+    Yes,
+    No,
+    /// Im Terminal fragen; ohne Terminal nichts einrichten.
+    Ask,
+}
+
+fn ask_start_at_login() -> Option<bool> {
+    if !std::io::stdin().is_terminal() || !std::io::stdout().is_terminal() {
+        return None;
+    }
+    print!("  Start Hedge at login? [Y/n] ");
+    std::io::stdout().flush().ok()?;
+    let mut answer = String::new();
+    std::io::stdin().read_line(&mut answer).ok()?;
+    Some(!matches!(
+        answer.trim().to_lowercase().as_str(),
+        "n" | "no" | "nein"
+    ))
+}
+
+async fn cmd_init(
+    dir: Option<PathBuf>,
+    claude_code: bool,
+    force: bool,
+    login: AtLogin,
+    effective: &Path,
+) -> Result<i32> {
     let dir = dir.unwrap_or_else(config::default_dir);
     std::fs::create_dir_all(&dir)?;
     let config_path = dir.join("hedge.toml");
@@ -882,34 +984,118 @@ fn cmd_init(dir: Option<PathBuf>, claude_code: bool, force: bool, effective: &Pa
         );
     }
 
+    // Claude Code: entweder ganz (Hedge läuft, dann die URL) oder gar nicht.
+    // Eine URL auf einen Hedge, der nicht läuft, ist der Fehler, den es nicht
+    // mehr geben soll. Nur wer ausdrücklich `--no-service` sagt (Skripte,
+    // Container, die gleich danach `hedge run` starten), bekommt die URL allein.
+    #[derive(PartialEq)]
+    enum Did {
+        Nothing,
+        TurnedOn,
+        OnFailed,
+        UrlOnly,
+        Declined,
+        Skipped,
+    }
+    let mut did = Did::Nothing;
     if claude_code {
-        let settings = claude_settings_path();
-        write_claude_code_env(&settings, &base_url)?;
-        println!(
-            "  {} claude code   {} → env.ANTHROPIC_BASE_URL = {base_url}",
-            ok(),
-            settings.display()
-        );
+        let start = match login {
+            AtLogin::Yes => Some(true),
+            AtLogin::No => Some(false),
+            AtLogin::Ask => {
+                println!();
+                ask_start_at_login()
+            }
+        };
+        did = match start {
+            Some(true) => {
+                if service::cmd_on(&used_path).await? == 0 {
+                    Did::TurnedOn
+                } else {
+                    Did::OnFailed
+                }
+            }
+            Some(false) if login == AtLogin::Ask => {
+                println!(
+                    "  {} claude code   not changed yet: it is pointed at Hedge once Hedge runs",
+                    "·".dimmed()
+                );
+                Did::Declined
+            }
+            Some(false) => {
+                let path = settings::path();
+                settings::set_base_url(&path, &base_url)?;
+                println!(
+                    "  {} claude code   {} → env.ANTHROPIC_BASE_URL = {base_url}",
+                    ok(),
+                    path.display()
+                );
+                Did::UrlOnly
+            }
+            None => {
+                println!(
+                    "  {} claude code   not changed: there is no terminal to ask whether Hedge should start at login",
+                    "·".dimmed()
+                );
+                Did::Skipped
+            }
+        };
     }
 
+    if did == Did::OnFailed {
+        return Ok(1);
+    }
     println!();
     println!("  {}", "Next:".bold());
-    println!("    1. {}   start the proxy", pad("hedge run", 34).cyan());
-    if claude_code {
-        println!(
-            "    2. {}   Claude Code now talks to Hedge (restart running sessions)",
-            pad("claude", 34).cyan()
-        );
-    } else {
-        println!(
-            "    2. {}   or: hedge init --claude-code",
-            pad(&format!("export ANTHROPIC_BASE_URL={base_url}"), 34).cyan()
-        );
+    let step = |n: usize, cmd: &str, what: &str| {
+        println!("    {n}. {}   {what}", pad(cmd, 34).cyan());
+    };
+    match did {
+        Did::TurnedOn => {
+            step(1, "claude", "Claude Code now goes through Hedge");
+            step(2, "hedge watch", "watch requests as they happen");
+        }
+        Did::UrlOnly => {
+            step(
+                1,
+                "hedge run",
+                "start the proxy – Claude Code cannot connect until it runs",
+            );
+            step(2, "claude", "Claude Code now goes through Hedge");
+            step(3, "hedge watch", "watch requests as they happen");
+            println!(
+                "    Or let Hedge start by itself, now and at every login: {}",
+                "hedge on".cyan()
+            );
+        }
+        Did::Declined => {
+            step(
+                1,
+                "hedge run",
+                "start the proxy in this terminal, keep it open",
+            );
+            step(
+                2,
+                "hedge on",
+                "in a second terminal: point Claude Code at the running Hedge",
+            );
+            step(3, "hedge watch", "watch requests as they happen");
+        }
+        Did::Nothing | Did::Skipped | Did::OnFailed => {
+            step(
+                1,
+                "hedge on",
+                "start Hedge (now and at every login), point Claude Code at it",
+            );
+            step(2, "claude", "use Claude Code as usual");
+            step(3, "hedge watch", "watch requests as they happen");
+            println!(
+                "    Other agents, or no background process: {} and {}",
+                "hedge run".cyan(),
+                format!("export ANTHROPIC_BASE_URL={base_url}").cyan()
+            );
+        }
     }
-    println!(
-        "    3. {}   watch requests as they happen",
-        pad("hedge tail -f", 34).cyan()
-    );
     println!();
     println!(
         "  Optional: {} finds names and phone numbers too",
@@ -1089,84 +1275,6 @@ fn agent_url(cfg: &Config) -> String {
         .map(|u| u.name.as_str())
         .unwrap_or("anthropic");
     format!("http://{}/{first}", cfg.server.listen)
-}
-
-/// `env.ANTHROPIC_BASE_URL` aus Claude Codes settings.json, falls gesetzt.
-fn claude_settings_url() -> Option<String> {
-    std::fs::read_to_string(claude_settings_path())
-        .ok()
-        .and_then(|t| serde_json::from_str::<Value>(&t).ok())
-        .and_then(|v| v["env"]["ANTHROPIC_BASE_URL"].as_str().map(str::to_owned))
-}
-
-/// Zeigt Claude Code auf diesen Hedge? Ein Eintrag in settings.json gilt
-/// für jede Claude-Code-Session und sticht die Shell-Variable aus – deshalb
-/// entscheidet er, sobald er existiert. `Err` = (Problem, Abhilfe).
-fn judge_agent_setup(
-    expected: &str,
-    shell: Option<&str>,
-    settings: Option<&str>,
-) -> std::result::Result<String, (String, String)> {
-    let points_here = |url: &str| url.trim_end_matches('/') == expected;
-    match (settings, shell) {
-        (Some(s), _) if points_here(s) => Ok(format!("settings.json → {s}")),
-        (Some(s), _) => Err((
-            format!(
-                "settings.json points to {s}, but this hedge listens at {expected}. Claude Code uses settings.json, whatever the shell says"
-            ),
-            "hedge init --claude-code   (run it from the directory you start hedge in)".into(),
-        )),
-        (None, Some(e)) if points_here(e) => Ok(format!(
-            "ANTHROPIC_BASE_URL={e} (this shell only – start claude from here)"
-        )),
-        (None, Some(e)) => Err((
-            format!("ANTHROPIC_BASE_URL={e} does not point to this hedge ({expected})"),
-            format!("export ANTHROPIC_BASE_URL={expected}   or   hedge init --claude-code"),
-        )),
-        (None, None) => Err((
-            "not pointed at hedge yet".into(),
-            format!("hedge init --claude-code   or   export ANTHROPIC_BASE_URL={expected}"),
-        )),
-    }
-}
-
-fn claude_settings_path() -> PathBuf {
-    config::home_dir()
-        .map(|h| h.join(".claude").join("settings.json"))
-        .unwrap_or_else(|| PathBuf::from(".claude/settings.json"))
-}
-
-/// Setzt `env.ANTHROPIC_BASE_URL` in Claude Codes settings.json, lässt alles
-/// andere unangetastet und legt vorher ein Backup an.
-fn write_claude_code_env(settings: &Path, base_url: &str) -> Result<()> {
-    let mut doc: Value = match std::fs::read_to_string(settings) {
-        Ok(text) if !text.trim().is_empty() => serde_json::from_str(&text)
-            .map_err(|e| format!("{} is not valid JSON: {e}", settings.display()))?,
-        Ok(_) => serde_json::json!({}),
-        Err(e) if e.kind() == std::io::ErrorKind::NotFound => serde_json::json!({}),
-        Err(e) => return Err(e.into()),
-    };
-    if !doc.is_object() {
-        return Err(format!("{} does not contain a JSON object", settings.display()).into());
-    }
-    if settings.exists() {
-        let mut bak = settings.as_os_str().to_owned();
-        bak.push(".bak");
-        std::fs::copy(settings, PathBuf::from(bak))?;
-    } else if let Some(parent) = settings.parent() {
-        std::fs::create_dir_all(parent)?;
-    }
-    let env = doc
-        .as_object_mut()
-        .expect("checked")
-        .entry("env")
-        .or_insert_with(|| serde_json::json!({}));
-    if !env.is_object() {
-        return Err("settings.json: \"env\" is not an object".into());
-    }
-    env["ANTHROPIC_BASE_URL"] = Value::String(base_url.to_owned());
-    std::fs::write(settings, serde_json::to_string_pretty(&doc)? + "\n")?;
-    Ok(())
 }
 
 // ---------- check ----------
@@ -1663,7 +1771,7 @@ async fn cmd_tail(
     let path = cfg.witness_path();
     if !path.exists() {
         println!(
-            "  {} no witness yet at {} – start `hedge run` and send a request",
+            "  {} no witness yet at {} – turn Hedge on (`hedge on`) and send a request",
             "·".dimmed(),
             path.display()
         );
@@ -1859,6 +1967,9 @@ fn print_entry(e: &Entry, view: &TailView) {
                 let label = match event.as_str() {
                     "config_reload_failed" => pad("CONFIG", 7).red().bold().to_string(),
                     "recovered" => pad("WITNESS", 7).yellow().bold().to_string(),
+                    // Ab hier lief Claude Code ohne Guard – oder wieder mit.
+                    "off" => pad("OFF", 7).yellow().bold().to_string(),
+                    "on" => pad("ON", 7).green().to_string(),
                     _ => pad("·", 7).dimmed().to_string(),
                 };
                 println!("{time}  {label}  {}  {}", event.bold(), detail.dimmed());
@@ -2680,7 +2791,9 @@ impl Control {
         let base = match remote.url {
             Some(u) => u.trim_end_matches('/').to_owned(),
             None => cfg
-                .map(Config::control_url)
+                .map(|c| {
+                    service::moved_control_url(c, config_path).unwrap_or_else(|| c.control_url())
+                })
                 .ok_or_else(|| missing("--url"))?,
         };
         let token = match remote.token {
@@ -2692,7 +2805,7 @@ impl Control {
                 std::fs::read_to_string(&path)
                     .map_err(|_| {
                         format!(
-                            "no control token at {} – run `hedge init`, then restart `hedge run`",
+                            "no control token at {} – run `hedge init`, then restart Hedge (`hedge on`)",
                             path.display()
                         )
                     })?
@@ -2716,7 +2829,7 @@ impl Control {
             .await
             .map_err(|e| {
                 format!(
-                    "cannot reach hedge at {} ({}). Is `hedge run` running?",
+                    "cannot reach hedge at {} ({}). Is Hedge running? `hedge status` tells you.",
                     self.base,
                     short_err(&e)
                 )
@@ -2747,7 +2860,7 @@ impl Control {
             .await
             .map_err(|e| {
                 format!(
-                    "cannot reach hedge at {} ({}). Is `hedge run` running?",
+                    "cannot reach hedge at {} ({}). Is Hedge running? `hedge status` tells you.",
                     self.base,
                     short_err(&e)
                 )
@@ -2814,8 +2927,48 @@ async fn load_chain(config_path: &Path, remote: Remote) -> Result<Vec<Entry>> {
 }
 
 async fn cmd_status(config_path: &Path, remote: Remote, json: bool) -> Result<i32> {
-    let control = Control::new(config_path, remote)?;
-    let s = control.call(reqwest::Method::GET, "/_hedge/status").await?;
+    // Auf diesem Rechner zuerst die eine Frage: Geht Claude Code durch Hedge,
+    // und läuft Hedge? Für einen entfernten Hedge (`--url`) und für `--json`
+    // bleibt es beim Zustand des Proxys. Ein zentraler Hedge hat keine Agents
+    // auf seinem eigenen Rechner.
+    let local = match Config::load(config_path) {
+        Ok(cfg) if remote.url.is_none() && !json && !is_gateway(&cfg) => {
+            Some((service::Local::look(&cfg, config_path).await, cfg))
+        }
+        _ => None,
+    };
+    let mut code = 0;
+    if let Some((local, cfg)) = &local {
+        let d = local.diagnosis(cfg);
+        println!();
+        service::print_diagnosis(&d);
+        if d.level == service::Level::Error {
+            code = 1;
+        }
+        if !local.running.is_up() {
+            println!();
+            return Ok(code);
+        }
+    }
+    let control = match Control::new(config_path, remote) {
+        Ok(c) => c,
+        // Die Diagnose steht schon da; ohne Token fehlen nur die Zähler.
+        Err(e) if local.is_some() => {
+            println!("    {}", format!("no details: {e}").dimmed());
+            println!();
+            return Ok(code);
+        }
+        Err(e) => return Err(e),
+    };
+    let s = match control.call(reqwest::Method::GET, "/_hedge/status").await {
+        Ok(s) => s,
+        Err(e) if local.is_some() => {
+            println!("    {}", format!("no details: {e}").dimmed());
+            println!();
+            return Ok(code);
+        }
+        Err(e) => return Err(e),
+    };
     if json {
         println!("{}", serde_json::to_string_pretty(&s)?);
         return Ok(0);
@@ -2959,7 +3112,7 @@ async fn cmd_status(config_path: &Path, remote: Remote, json: bool) -> Result<i3
         }
     }
     println!();
-    Ok(0)
+    Ok(code)
 }
 
 async fn cmd_approvals(config_path: &Path, remote: Remote, json: bool) -> Result<i32> {
@@ -3615,36 +3768,47 @@ async fn cmd_doctor(config_path: &Path) -> Result<i32> {
         .redirect(reqwest::redirect::Policy::none())
         .build()?;
 
-    // 2. Port / läuft Hedge schon?
-    let mut running = false;
-    match tokio::net::TcpListener::bind(&cfg.server.listen).await {
-        Ok(_) => println!(
-            "  {} port          {} is free (hedge is not running)",
+    // 2. Läuft Hedge, und wo? Ein freier Port ist kein Haken wert: Ob das
+    // gut oder schlecht ist, sagt erst die Zeile zu Claude Code.
+    let local = service::Local::look(&cfg, config_path).await;
+    let running = local.running.is_up();
+    match &local.running {
+        service::Running::Up => println!(
+            "  {} port          {} – hedge is running",
             ok(),
             cfg.server.listen
         ),
-        Err(_) => match hedge_client(&cfg.proxy_url(), Duration::from_secs(5))?
-            .get(format!("{}/health", cfg.proxy_url()))
-            .send()
-            .await
-        {
-            Ok(r) if r.status().is_success() => {
-                running = true;
-                println!(
-                    "  {} port          {} – hedge is running",
-                    ok(),
-                    cfg.server.listen
-                );
-            }
-            _ => {
+        service::Running::Elsewhere { proxy, .. } => {
+            problems += 1;
+            println!(
+                "  {} port          hedge is running on {proxy}, but the config says {} – a change to server.listen needs a restart",
+                fail(),
+                cfg.server.listen
+            );
+            println!("                   → hedge on   restarts Hedge on the new address");
+        }
+        service::Running::Down => match tokio::net::TcpListener::bind(&cfg.server.listen).await {
+            Ok(_) => println!(
+                "  {} port          {} is free – hedge is not running",
+                "·".dimmed(),
+                cfg.server.listen
+            ),
+            Err(_) => {
                 problems += 1;
                 println!(
                     "  {} port          {} is taken by something that is not hedge",
                     fail(),
                     cfg.server.listen
                 );
+                println!(
+                    "                   → stop that program or change server.listen in the config"
+                );
             }
         },
+    }
+    if let Some(why) = &local.outdated {
+        println!("  {} version       {why}", "!".yellow());
+        println!("                   → hedge on   restarts Hedge with the new binary");
     }
     if !cfg.is_loopback() && !cfg.server.require_client {
         problems += 1;
@@ -3657,15 +3821,22 @@ async fn cmd_doctor(config_path: &Path) -> Result<i32> {
         );
     }
 
-    // 3. Upstreams erreichbar
+    // 3. Upstreams erreichbar. Gefragt wird die nackte Adresse; jede Antwort
+    // heißt "erreichbar", auch ein 404 – der Statuscode sagt hier nichts.
     for u in &cfg.upstreams {
         match http.get(&u.url).send().await {
-            Ok(r) => println!(
-                "  {} upstream      {}  {}  (HTTP {})",
-                ok(),
+            Ok(r) if r.status().is_server_error() => println!(
+                "  {} upstream      {}  {}  reachable, but answers HTTP {} right now",
+                "!".yellow(),
                 pad(&u.name, 10),
                 u.url,
                 r.status().as_u16()
+            ),
+            Ok(_) => println!(
+                "  {} upstream      {}  {}  reachable",
+                ok(),
+                pad(&u.name, 10),
+                u.url
             ),
             Err(e) => {
                 problems += 1;
@@ -3835,21 +4006,33 @@ async fn cmd_doctor(config_path: &Path) -> Result<i32> {
     // eigenen Rechner – deren Einstellungen liegen bei den Entwicklern.
     // Zentral heißt: am Netz, oder hinter einem Reverse Proxy mit Clients
     // und Admins.
-    let gateway = !cfg.is_loopback()
-        || cfg.server.require_client
-        || !cfg.clients.is_empty()
-        || !cfg.admins.is_empty();
+    let gateway = is_gateway(&cfg);
     if !gateway {
-        let expected = agent_url(&cfg);
-        let shell = std::env::var("ANTHROPIC_BASE_URL").ok();
-        let settings = claude_settings_url();
-        match judge_agent_setup(&expected, shell.as_deref(), settings.as_deref()) {
-            Ok(line) => println!("  {} claude code   {line}", ok()),
-            Err((what, fix)) => {
+        problems += service::doctor(config_path, &local.running);
+        // Das alte Binary steht schon in der Zeile "version", der falsche
+        // Port in der Zeile "port". Hinweise zählen nicht als Problem.
+        let d = match &local.target {
+            Ok(target) => service::diagnose(target, &local.running, None, &cfg),
+            Err(_) => local.diagnosis(&cfg),
+        };
+        if !matches!(local.running, service::Running::Elsewhere { .. }) {
+            if d.level == service::Level::Error {
                 problems += 1;
-                println!("  {} claude code   {what}", fail());
-                println!("                   → {fix}");
             }
+            println!("  {} claude code   {}", service::mark(d.level), d.headline);
+            for (cmd, what) in &d.next {
+                println!("                   → {cmd}   {what}");
+            }
+        }
+        // Ohne Eintrag in settings.json entscheidet die Shell-Variable.
+        if matches!(local.target, Ok(settings::Target::Direct))
+            && let Ok(shell) = std::env::var("ANTHROPIC_BASE_URL")
+            && settings::classify(Some(&shell), &cfg, &agent_url(&cfg)).is_hedge()
+        {
+            println!(
+                "  {} this shell    ANTHROPIC_BASE_URL={shell} – a claude started from this shell goes through Hedge",
+                "·".dimmed()
+            );
         }
     } else {
         println!(
@@ -3887,6 +4070,15 @@ async fn cmd_doctor(config_path: &Path) -> Result<i32> {
 }
 
 // ---------- helpers ----------
+
+/// Ein zentraler Hedge: am Netz, oder hinter einem Reverse Proxy mit Clients
+/// und Admins. Seine Agents laufen auf anderen Rechnern.
+fn is_gateway(cfg: &Config) -> bool {
+    !cfg.is_loopback()
+        || cfg.server.require_client
+        || !cfg.clients.is_empty()
+        || !cfg.admins.is_empty()
+}
 
 pub(crate) fn load_or_hint(path: &Path) -> Result<Config> {
     Config::load(path).map_err(|e| {
@@ -4285,65 +4477,6 @@ mod tests {
         e.findings.push(finding("email"));
         assert_eq!(severity_of(&e), Level::Redact);
         assert!(view.wants(&e));
-    }
-
-    #[test]
-    fn agent_setup_follows_settings_json_before_the_shell() {
-        let here = "http://127.0.0.1:18765/anthropic";
-        let other = "http://127.0.0.1:8080/anthropic";
-
-        assert!(judge_agent_setup(here, None, Some(here)).is_ok());
-        assert!(judge_agent_setup(here, Some(other), Some(here)).is_ok());
-        // Der Fall aus der Praxis: Shell stimmt, settings.json nicht.
-        let (what, fix) = judge_agent_setup(here, Some(here), Some(other)).unwrap_err();
-        assert!(what.contains("8080") && what.contains("18765"), "{what}");
-        assert!(fix.contains("hedge init --claude-code"));
-
-        assert!(judge_agent_setup(here, Some(here), None).is_ok());
-        assert!(judge_agent_setup(here, Some(other), None).is_err());
-        assert!(judge_agent_setup(here, None, None).is_err());
-        assert!(judge_agent_setup(here, None, Some("http://127.0.0.1:18765/anthropic/")).is_ok());
-    }
-
-    #[test]
-    fn claude_code_env_is_merged_not_replaced() {
-        let dir = std::env::temp_dir().join(format!("hedge-cli-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&dir);
-        std::fs::create_dir_all(&dir).unwrap();
-        let settings = dir.join("settings.json");
-        std::fs::write(
-            &settings,
-            r#"{"permissions":{"allow":["Bash"]},"env":{"FOO":"bar"}}"#,
-        )
-        .unwrap();
-
-        write_claude_code_env(&settings, "http://127.0.0.1:18765/anthropic").unwrap();
-
-        let doc: Value =
-            serde_json::from_str(&std::fs::read_to_string(&settings).unwrap()).unwrap();
-        assert_eq!(
-            doc["env"]["ANTHROPIC_BASE_URL"],
-            "http://127.0.0.1:18765/anthropic"
-        );
-        assert_eq!(doc["env"]["FOO"], "bar");
-        assert_eq!(doc["permissions"]["allow"][0], "Bash");
-        assert!(dir.join("settings.json.bak").exists());
-    }
-
-    #[test]
-    fn claude_code_env_creates_missing_settings() {
-        let dir = std::env::temp_dir().join(format!("hedge-cli-new-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&dir);
-        let settings = dir.join(".claude").join("settings.json");
-
-        write_claude_code_env(&settings, "http://127.0.0.1:18765/anthropic").unwrap();
-
-        let doc: Value =
-            serde_json::from_str(&std::fs::read_to_string(&settings).unwrap()).unwrap();
-        assert_eq!(
-            doc["env"]["ANTHROPIC_BASE_URL"],
-            "http://127.0.0.1:18765/anthropic"
-        );
     }
 
     const CONFIG: &str = r#"mode = "observe"

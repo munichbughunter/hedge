@@ -198,8 +198,24 @@ fn file_name(path: &Path) -> &str {
     path.file_name().and_then(|n| n.to_str()).unwrap_or("-")
 }
 
+/// Wie lange eine unbenutzte Verbindung zum Upstream im Pool bleibt.
+///
+/// Kurz, weil ein Laptop schläft: Nach dem Aufwachen sind die Verbindungen
+/// von vorher tot, ohne dass je ein FIN kam. Was länger als diese Frist
+/// unbenutzt war, wird nicht wiederverwendet, sondern neu aufgebaut.
+pub const POOL_IDLE: Duration = Duration::from_secs(30);
+
 pub fn build_client(cfg: &Config) -> reqwest::Result<reqwest::Client> {
+    build_client_with(cfg, POOL_IDLE)
+}
+
+/// [`build_client`] mit eigener Leerlauf-Frist für den Pool (für Tests).
+pub fn build_client_with(cfg: &Config, pool_idle: Duration) -> reqwest::Result<reqwest::Client> {
     reqwest::Client::builder()
+        .pool_idle_timeout(pool_idle)
+        // Für Verbindungen, die gerade benutzt werden (ein langer Stream):
+        // Der Kernel merkt, wenn die Gegenseite verschwunden ist.
+        .tcp_keepalive(Duration::from_secs(30))
         // Ein 3xx geht unverändert an den Client zurück. Würde Hedge folgen,
         // wanderten Credentials zu einem Host, den der Agent nie angefragt hat.
         .redirect(reqwest::redirect::Policy::none())
@@ -285,6 +301,7 @@ pub struct AppState {
     seen_tools: Mutex<SeenTools>,
     seen_findings: Mutex<SeenFindings>,
     started: Instant,
+    started_at: chrono::DateTime<chrono::Utc>,
     stats: Stats,
     /// Weckt die Presidio-Aufsicht, wenn sich die Config geändert hat.
     presidio_wake: tokio::sync::Notify,
@@ -312,6 +329,7 @@ impl AppState {
             seen_tools: Mutex::new(SeenTools::default()),
             seen_findings: Mutex::new(SeenFindings::default()),
             started: Instant::now(),
+            started_at: chrono::Utc::now(),
             stats: Stats::default(),
             presidio_wake: tokio::sync::Notify::new(),
             sidecar_checked: Mutex::new(None),
@@ -769,6 +787,9 @@ impl AppState {
             "mode": rt.cfg.mode.as_str(),
             "listen": rt.cfg.server.listen,
             "uptime_secs": self.started.elapsed().as_secs(),
+            "started_at": self.started_at.to_rfc3339_opts(chrono::SecondsFormat::Secs, true),
+            "pid": std::process::id(),
+            "exe": std::env::current_exe().ok().map(|p| p.display().to_string()),
             "since_start": {
                 "requests": n(&self.stats.requests),
                 "blocked": n(&self.stats.blocked),
@@ -994,6 +1015,7 @@ fn with_control(r: Router<Arc<AppState>>) -> Router<Arc<AppState>> {
         .route("/_hedge/approvals/{id}/{verdict}", post(control_resolve))
         .route("/_hedge/witness", get(control_witness))
         .route("/_hedge/witness/rotate", post(control_rotate))
+        .route("/_hedge/switch/{state}", post(control_switch))
 }
 
 fn with_proxy(r: Router<Arc<AppState>>) -> Router<Arc<AppState>> {
@@ -2403,9 +2425,114 @@ async fn control_rotate(State(state): State<Arc<AppState>>, headers: HeaderMap) 
     }
 }
 
+/// `hedge on` und `hedge off` melden sich hier, damit im Witness steht, ab
+/// wann der Agent durch Hedge lief und ab wann nicht mehr. Der Proxy schreibt
+/// den Eintrag selbst: Die Kette hat genau einen Schreiber.
+async fn control_switch(
+    State(state): State<Arc<AppState>>,
+    UrlPath(switch): UrlPath<String>,
+    headers: HeaderMap,
+) -> Response {
+    let via = match admin(&state, &headers) {
+        Ok(via) => via,
+        Err(r) => return *r,
+    };
+    let detail = match switch.as_str() {
+        "on" => format!("claude code is routed through hedge (hedge on, via {via})"),
+        "off" => format!("claude code no longer goes through hedge (hedge off, via {via})"),
+        _ => {
+            return error_response(
+                StatusCode::NOT_FOUND,
+                "hedge_not_found",
+                "unknown switch state, use on or off",
+            );
+        }
+    };
+    if state.witness().is_none() {
+        return Json(json!({ "recorded": false })).into_response();
+    }
+    state.record_event(&switch, detail);
+    Json(json!({
+        "recorded": state.witness_ok.load(Ordering::Relaxed),
+        "head": state.witness().and_then(|w| w.head()).map(|a| a.to_string()),
+    }))
+    .into_response()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Ein Upstream, dessen Verbindungen still sterben: Jede beantwortet
+    /// genau eine Anfrage und schweigt danach für immer, ohne sich zu
+    /// schließen. So sieht es für Hedge aus, wenn der Laptop geschlafen hat
+    /// und nie ein FIN kam. Liefert die Adresse und die Zahl der Verbindungen.
+    async fn upstream_whose_connections_die_silently() -> (std::net::SocketAddr, Arc<AtomicU64>) {
+        use tokio::io::{AsyncReadExt, AsyncWriteExt};
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let addr = listener.local_addr().unwrap();
+        let accepted = Arc::new(AtomicU64::new(0));
+        let counter = accepted.clone();
+        tokio::spawn(async move {
+            loop {
+                let Ok((mut socket, _)) = listener.accept().await else {
+                    return;
+                };
+                counter.fetch_add(1, Ordering::SeqCst);
+                tokio::spawn(async move {
+                    let mut seen = Vec::new();
+                    let mut buf = [0u8; 1024];
+                    while !seen.windows(4).any(|w| w == b"\r\n\r\n") {
+                        match socket.read(&mut buf).await {
+                            Ok(n) if n > 0 => seen.extend_from_slice(&buf[..n]),
+                            _ => return,
+                        }
+                    }
+                    let _ = socket
+                        .write_all(b"HTTP/1.1 200 OK\r\ncontent-length: 2\r\n\r\nok")
+                        .await;
+                    // Offen halten, nie wieder antworten.
+                    std::future::pending::<()>().await;
+                });
+            }
+        });
+        (addr, accepted)
+    }
+
+    #[tokio::test]
+    async fn a_connection_that_died_while_idle_is_not_reused() {
+        let mut cfg = Config::default();
+        cfg.timeouts.request_secs = 1;
+
+        // Mit kurzer Leerlauf-Frist: Die zweite Anfrage nimmt eine neue Verbindung.
+        let (addr, accepted) = upstream_whose_connections_die_silently().await;
+        let client = build_client_with(&cfg, Duration::from_millis(100)).unwrap();
+        let url = format!("http://{addr}/");
+        assert_eq!(
+            client.get(&url).send().await.unwrap().text().await.unwrap(),
+            "ok"
+        );
+        tokio::time::sleep(Duration::from_millis(400)).await;
+        let second = tokio::time::timeout(Duration::from_millis(800), client.get(&url).send())
+            .await
+            .expect("the second request must not wait for the dead connection")
+            .unwrap();
+        assert_eq!(second.text().await.unwrap(), "ok");
+        assert_eq!(accepted.load(Ordering::SeqCst), 2);
+
+        // Die Gegenprobe: Ohne die Frist landet die zweite Anfrage auf der
+        // toten Verbindung und wartet, bis der Lese-Timeout sie abbricht.
+        let (addr, accepted) = upstream_whose_connections_die_silently().await;
+        let client = build_client_with(&cfg, Duration::from_secs(3600)).unwrap();
+        let url = format!("http://{addr}/");
+        assert_eq!(
+            client.get(&url).send().await.unwrap().text().await.unwrap(),
+            "ok"
+        );
+        tokio::time::sleep(Duration::from_millis(400)).await;
+        assert!(client.get(&url).send().await.is_err());
+        assert_eq!(accepted.load(Ordering::SeqCst), 1);
+    }
 
     #[test]
     fn model_allow_and_deny_globs() {

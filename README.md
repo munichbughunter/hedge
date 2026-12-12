@@ -22,12 +22,21 @@ Claude Code ──▶ Hedge (127.0.0.1:18765) ──▶ api.anthropic.com
 ## Quickstart (3 commands)
 
 ```bash
-hedge init --claude-code   # config, signing key, control token in ~/.hedge; points Claude Code at Hedge
-hedge run                  # start the proxy
-hedge watch                # watch live and approve by key (or: hedge tail -f)
+hedge init --claude-code   # config, signing key, control token in ~/.hedge
+hedge on                   # start Hedge and point Claude Code at it
+hedge watch                # watch live and approve by key
 ```
 
-Without `--claude-code`, point your agent at Hedge yourself:
+`hedge on` starts Hedge in the background, now and at every login, and
+restarts it after a crash. Only once Hedge answers does it set
+`env.ANTHROPIC_BASE_URL` in `~/.claude/settings.json`. `hedge off` takes
+that entry out again and then stops Hedge, so Claude Code never points at a
+Hedge that is not running. Both are recorded in the witness. `hedge status`
+says which of the two it is; if something is wrong it names the next step.
+(`hedge init --claude-code` offers to do `hedge on` for you.)
+
+For other agents, or without the background process (`hedge run` in a
+terminal, for development and containers), point your agent at Hedge yourself:
 
 ```bash
 export ANTHROPIC_BASE_URL=http://127.0.0.1:18765/anthropic
@@ -72,7 +81,8 @@ finding and every tool call, `--session <id>` follows one agent session.
 | `hedge tail -f` | What is happening right now? (plain lines, for pipes and logs) |
 | `hedge sessions` | Which agent sessions ran, how many tokens, findings, tool calls? |
 | `hedge report --since 24h` | Totals for admins: outcomes, findings by kind and location, tools, rules, clients, models, latency |
-| `hedge status` | Is it running, in which mode, anything waiting for approval, budget used? |
+| `hedge status` | Is Hedge on, does Claude Code go through it, in which mode, anything waiting for approval, budget used? |
+| `hedge logs` | What did Hedge write while running in the background? |
 | `hedge approvals` | Which tool calls are waiting for a yes, and how do I give it? |
 | `hedge doctor` | Is everything wired up correctly? What do I fix? |
 | `hedge check` | Is this config valid and what does it mean? |
@@ -481,12 +491,51 @@ tool call stopped, witness write failed, no heartbeat, Presidio not ready,
 requests that passed without the Presidio check). `log.format = "json"`
 gives one JSON object per request for Loki, Datadog or Splunk.
 
+## Troubleshooting
+
+**Claude Code shows one of these lines and nothing works:**
+
+```
+Connection refused — a firewall or proxy may be blocking it (ECONNREFUSED)
+Connection refused — a firewall or proxy may be blocking it (ConnectionRefused)
+```
+
+Claude Code is set up to go through Hedge, but Hedge is not running. Neither
+a firewall nor a proxy is involved.
+
+```bash
+hedge on     # start Hedge – or:
+hedge off    # work without Hedge
+```
+
+Then restart the Claude Code session. `hedge status` shows which state you
+are in, `hedge doctor` checks everything else, and `hedge logs` shows what
+Hedge wrote while it ran in the background.
+
+| `hedge status` says | meaning | next |
+|---|---|---|
+| Hedge is on. Claude Code goes through Hedge. | all good | – |
+| Claude Code points to Hedge, but Hedge is not running. | the error above | `hedge on` or `hedge off` |
+| Hedge is running, but Claude Code goes past it. | nothing is checked or recorded | `hedge on` |
+| Hedge is off. Claude Code talks to Anthropic directly. | off, cleanly | `hedge on` |
+| Claude Code points to …, which is not this Hedge. | another gateway is configured; Hedge leaves it alone | remove the entry, then `hedge on` |
+| Hedge is on, but the hedge binary was replaced … | the old process is still running after an update | `hedge on` restarts it |
+| Hedge is running on …, but the config now says … | `server.listen` changed while Hedge ran | `hedge on` restarts it |
+
+`hedge on` needs a login session that can start programs for you: macOS, or
+Linux with systemd for your user. In containers and some WSL setups there is
+none; there, keep `hedge run` open in a terminal and run `hedge on` in a
+second one. An open Claude Code session does not drop an address that was
+removed from its settings, so restart it after `hedge off` (and, to be sure,
+after `hedge on`).
+
 ## Configuration
 
 `hedge init` writes a fully commented `~/.hedge/hedge.toml`. Every setting has
 a default; an empty file is valid. Hedge always reads `~/.hedge/hedge.toml`,
 wherever you start it; `--config <file>` or `$HEDGE_CONFIG` point it somewhere
-else. `hedge run` prints which file it uses. `hedge.example.toml` in this
+else. `hedge run` prints which file it uses, and `hedge on` starts Hedge
+with the file it was called with. `hedge.example.toml` in this
 repository is the same template for reading.
 
 ## Compared with hook-based tools
@@ -540,9 +589,10 @@ for every JSON API.
 ## Development
 
 ```bash
-cargo test            # 238 unit tests, 53 integration tests against a mock LLM API and a
+cargo test            # 250 unit tests, 53 integration tests against a mock LLM API and a
                       # fake Presidio (one of them fills the disk under the witness),
-                      # 3 tests that drive the binary with a fake docker
+                      # 3 tests that drive the binary with a fake docker,
+                      # 13 that drive `hedge on` / `hedge off` with a fake launchctl and systemctl
 cargo clippy --all-targets -- -D warnings
 cargo fmt
 ```
