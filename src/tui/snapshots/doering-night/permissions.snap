@@ -1,0 +1,279 @@
+00| H E D G E   OVERVIEW   LIVE   APPROVALS 1   PERMISSIONS                                                          WAITING FOR YOU 1   ● LIVE  CHAIN ✓ 7 records  00:00:00 |
+    0..1 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    1..3 fg=Rgb(112, 114, 245) bg=Rgb(8, 7, 13) +BOLD
+    3..5 fg=Rgb(139, 111, 246) bg=Rgb(8, 7, 13) +BOLD
+    5..7 fg=Rgb(166, 108, 247) bg=Rgb(8, 7, 13) +BOLD
+    7..9 fg=Rgb(202, 93, 202) bg=Rgb(8, 7, 13) +BOLD
+    9..11 fg=Rgb(238, 77, 156) bg=Rgb(8, 7, 13) +BOLD
+    11..13 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    13..21 fg=Rgb(166, 163, 186) bg=Rgb(8, 7, 13) +NONE
+    21..24 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    24..28 fg=Rgb(166, 163, 186) bg=Rgb(8, 7, 13) +NONE
+    28..31 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    31..40 fg=Rgb(166, 163, 186) bg=Rgb(8, 7, 13) +NONE
+    40..42 fg=Rgb(251, 191, 36) bg=Rgb(8, 7, 13) +BOLD
+    42..45 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    45..56 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +BOLD | UNDERLINED
+    56..113 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    113..132 fg=Rgb(8, 7, 13) bg=Rgb(251, 191, 36) +BOLD
+    132..134 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    134..140 fg=Rgb(110, 231, 160) bg=Rgb(8, 7, 13) +BOLD
+    140..142 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    142..159 fg=Rgb(110, 231, 160) bg=Rgb(8, 7, 13) +NONE
+    159..161 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    161..169 fg=Rgb(166, 163, 186) bg=Rgb(8, 7, 13) +NONE
+    169..170 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+01|                                                                                                                                                                          |
+    0..170 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+02| ┌──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐ |
+    0..1 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    1..169 fg=Rgb(251, 191, 36) bg=Rgb(14, 12, 22) +NONE
+    169..170 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+03| │ HOLD   Bash · bbbb2222 · git push --force origin main   expires in 4:12 · HEDGE-SHELL-003 · force push rewrites remote history                     a approve  d deny │ |
+    0..1 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    1..2 fg=Rgb(251, 191, 36) bg=Rgb(14, 12, 22) +NONE
+    2..8 fg=Rgb(8, 7, 13) bg=Rgb(251, 191, 36) +BOLD
+    8..10 fg=Rgb(244, 243, 248) bg=Rgb(14, 12, 22) +NONE
+    10..14 fg=Rgb(167, 139, 250) bg=Rgb(14, 12, 22) +BOLD
+    14..28 fg=Rgb(166, 163, 186) bg=Rgb(14, 12, 22) +NONE
+    28..56 fg=Rgb(244, 243, 248) bg=Rgb(14, 12, 22) +BOLD
+    56..129 fg=Rgb(166, 163, 186) bg=Rgb(14, 12, 22) +NONE
+    129..150 fg=Rgb(244, 243, 248) bg=Rgb(14, 12, 22) +NONE
+    150..151 fg=Rgb(110, 231, 160) bg=Rgb(14, 12, 22) +BOLD
+    151..161 fg=Rgb(244, 243, 248) bg=Rgb(14, 12, 22) +NONE
+    161..162 fg=Rgb(248, 113, 113) bg=Rgb(14, 12, 22) +BOLD
+    162..168 fg=Rgb(244, 243, 248) bg=Rgb(14, 12, 22) +NONE
+    168..169 fg=Rgb(251, 191, 36) bg=Rgb(14, 12, 22) +NONE
+    169..170 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+04| └──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘ |
+    0..1 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    1..169 fg=Rgb(251, 191, 36) bg=Rgb(14, 12, 22) +NONE
+    169..170 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+05| ┌ PERMISSIONS ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── 3 decisions · 1 waiting ┐ |
+    0..1 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    1..2 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
+    2..15 fg=Rgb(167, 139, 250) bg=Rgb(8, 7, 13) +BOLD
+    15..143 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
+    143..168 fg=Rgb(166, 163, 186) bg=Rgb(8, 7, 13) +NONE
+    168..169 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
+    169..170 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+06| │                                                                                                                                                                      │ |
+    0..1 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    1..2 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
+    2..168 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    168..169 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
+    169..170 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+07| │  ALL 3  WAITING 1  BLOCKED 1  HELD 1  FLAGGED 0  MASKED 1  APPROVED 0  REJECTED 0  EXPIRED OR UNANSWERED 0                                                           │ |
+    0..1 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    1..2 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
+    2..3 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    3..10 fg=Rgb(8, 7, 13) bg=Rgb(167, 139, 250) +BOLD
+    10..110 fg=Rgb(166, 163, 186) bg=Rgb(8, 7, 13) +NONE
+    110..168 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    168..169 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
+    169..170 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+08| │                                                                                                                                                                      │ |
+    0..1 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    1..2 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
+    2..168 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    168..169 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
+    169..170 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+09| │ Every decision that was not a plain allow, and what came of it. ← → narrows, enter opens the session.                                                                │ |
+    0..1 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    1..2 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
+    2..104 fg=Rgb(166, 163, 186) bg=Rgb(8, 7, 13) +NONE
+    104..168 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    168..169 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
+    169..170 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+10| │ TIME        SESSION   CALL        ARGUMENTS                       DECISION RULE, IN WORDS                                 OUTCOME         WHO · WHEN                 │ |
+    0..1 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    1..2 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
+    2..3 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    3..68 fg=Rgb(166, 163, 186) bg=Rgb(8, 7, 13) +NONE
+    68..69 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    69..124 fg=Rgb(166, 163, 186) bg=Rgb(8, 7, 13) +NONE
+    124..125 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    125..167 fg=Rgb(166, 163, 186) bg=Rgb(8, 7, 13) +NONE
+    167..168 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    168..169 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
+    169..170 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+11| │▌00-00 00:00 bbbb2222  Bash        git push --force origin main    HOLD     HEDGE-SHELL-003 force push rewrites remote hi…  WAITING        –                          │ |
+    0..1 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    1..2 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
+    2..3 fg=Rgb(167, 139, 250) bg=Rgb(26, 23, 38) +BOLD
+    3..15 fg=Rgb(166, 163, 186) bg=Rgb(26, 23, 38) +NONE
+    15..25 fg=Rgb(244, 243, 248) bg=Rgb(26, 23, 38) +NONE
+    25..37 fg=Rgb(167, 139, 250) bg=Rgb(26, 23, 38) +NONE
+    37..69 fg=Rgb(244, 243, 248) bg=Rgb(26, 23, 38) +NONE
+    69..78 fg=Rgb(251, 191, 36) bg=Rgb(26, 23, 38) +BOLD
+    78..124 fg=Rgb(166, 163, 186) bg=Rgb(26, 23, 38) +NONE
+    124..125 fg=Rgb(244, 243, 248) bg=Rgb(26, 23, 38) +NONE
+    125..134 fg=Rgb(8, 7, 13) bg=Rgb(251, 191, 36) +BOLD
+    134..141 fg=Rgb(244, 243, 248) bg=Rgb(26, 23, 38) +NONE
+    141..167 fg=Rgb(166, 163, 186) bg=Rgb(26, 23, 38) +NONE
+    167..168 fg=Rgb(244, 243, 248) bg=Rgb(26, 23, 38) +NONE
+    168..169 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
+    169..170 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+12| │ 00-00 00:00 bbbb2222  Read        git push --force origin main    DENY     HEDGE-CRED-001                                 BLOCKED         the rule decides alone     │ |
+    0..1 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    1..2 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
+    2..3 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    3..15 fg=Rgb(166, 163, 186) bg=Rgb(8, 7, 13) +NONE
+    15..25 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    25..37 fg=Rgb(167, 139, 250) bg=Rgb(8, 7, 13) +NONE
+    37..69 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    69..78 fg=Rgb(248, 113, 113) bg=Rgb(8, 7, 13) +BOLD
+    78..124 fg=Rgb(166, 163, 186) bg=Rgb(8, 7, 13) +NONE
+    124..125 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    125..132 fg=Rgb(248, 113, 113) bg=Rgb(8, 7, 13) +BOLD
+    132..141 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    141..167 fg=Rgb(166, 163, 186) bg=Rgb(8, 7, 13) +NONE
+    167..168 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    168..169 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
+    169..170 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+13| │ 00-00 00:00 bbbb2222  prompt      e-mail address p…@x.example · … REDACT   secrets or personal data are masked before th… MASKED · SENT   –                          │ |
+    0..1 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    1..2 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
+    2..3 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    3..15 fg=Rgb(166, 163, 186) bg=Rgb(8, 7, 13) +NONE
+    15..25 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    25..37 fg=Rgb(167, 139, 250) bg=Rgb(8, 7, 13) +NONE
+    37..69 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    69..78 fg=Rgb(167, 139, 250) bg=Rgb(8, 7, 13) +BOLD
+    78..124 fg=Rgb(166, 163, 186) bg=Rgb(8, 7, 13) +NONE
+    124..125 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    125..138 fg=Rgb(167, 139, 250) bg=Rgb(8, 7, 13) +NONE
+    138..141 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    141..167 fg=Rgb(166, 163, 186) bg=Rgb(8, 7, 13) +NONE
+    167..168 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    168..169 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
+    169..170 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+14| │                                                                                                                                                                      │ |
+    0..1 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    1..2 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
+    2..168 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    168..169 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
+    169..170 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+15| │                                                                                                                                                                      │ |
+    0..1 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    1..2 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
+    2..168 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    168..169 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
+    169..170 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+16| │                                                                                                                                                                      │ |
+    0..1 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    1..2 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
+    2..168 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    168..169 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
+    169..170 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+17| │                                                                                                                                                                      │ |
+    0..1 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    1..2 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
+    2..168 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    168..169 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
+    169..170 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+18| │                                                                                                                                                                      │ |
+    0..1 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    1..2 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
+    2..168 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    168..169 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
+    169..170 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+19| │                                                                                                                                                                      │ |
+    0..1 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    1..2 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
+    2..168 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    168..169 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
+    169..170 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+20| │                                                                                                                                                                      │ |
+    0..1 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    1..2 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
+    2..168 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    168..169 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
+    169..170 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+21| │                                                                                                                                                                      │ |
+    0..1 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    1..2 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
+    2..168 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    168..169 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
+    169..170 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+22| │                                                                                                                                                                      │ |
+    0..1 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    1..2 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
+    2..168 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    168..169 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
+    169..170 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+23| │                                                                                                                                                                      │ |
+    0..1 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    1..2 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
+    2..168 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    168..169 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
+    169..170 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+24| │                                                                                                                                                                      │ |
+    0..1 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    1..2 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
+    2..168 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    168..169 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
+    169..170 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+25| │                                                                                                                                                                      │ |
+    0..1 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    1..2 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
+    2..168 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    168..169 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
+    169..170 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+26| │                                                                                                                                                                      │ |
+    0..1 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    1..2 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
+    2..168 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    168..169 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
+    169..170 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+27| │                                                                                                                                                                      │ |
+    0..1 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    1..2 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
+    2..168 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    168..169 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
+    169..170 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+28| │                                                                                                                                                                      │ |
+    0..1 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    1..2 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
+    2..168 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    168..169 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
+    169..170 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+29| │──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────│ |
+    0..1 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    1..169 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
+    169..170 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+30| │ ARGUMENTS  git push --force origin main                                                                                                                              │ |
+    0..1 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    1..2 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
+    2..14 fg=Rgb(166, 163, 186) bg=Rgb(8, 7, 13) +NONE
+    14..168 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    168..169 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
+    169..170 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+31| │ RULE       HEDGE-SHELL-003 force push rewrites remote history                                                                                                        │ |
+    0..1 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    1..2 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
+    2..14 fg=Rgb(166, 163, 186) bg=Rgb(8, 7, 13) +NONE
+    14..168 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    168..169 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
+    169..170 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+32| │ OUTCOME    waiting for you – a approve · d deny                                                                                                                      │ |
+    0..1 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    1..2 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
+    2..14 fg=Rgb(166, 163, 186) bg=Rgb(8, 7, 13) +NONE
+    14..168 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    168..169 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
+    169..170 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+33| │                                                                                                                                                                      │ |
+    0..1 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    1..2 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
+    2..168 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    168..169 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
+    169..170 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+34| └──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘ |
+    0..1 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    1..169 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
+    169..170 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+35|  Bash needs your approval: git push --force origin main                                                                                                                  |
+    0..1 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    1..169 fg=Rgb(251, 191, 36) bg=Rgb(8, 7, 13) +BOLD
+    169..170 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE

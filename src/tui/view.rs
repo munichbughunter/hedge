@@ -2359,6 +2359,177 @@ mod tests {
         assert!(tiny.contains("needs at least 72×14"));
     }
 
+    // ---------- Snapshots: Text und Stil jeder Zelle ----------
+
+    /// Schreibt den Puffer als Text plus Stil-Läufe. Zeiten und Hashes
+    /// wechseln mit jedem Lauf (der Witness stempelt und signiert echt) und
+    /// werden längengleich maskiert; die Stile bleiben davon unberührt.
+    fn dump(buffer: &ratatui::buffer::Buffer) -> String {
+        let area = buffer.area;
+        let mask = |line: &str| -> String {
+            let stamps =
+                regex::Regex::new(r"\d{4}-\d\d-\d\d \d\d:\d\d:\d\d|\d\d-\d\d \d\d:\d\d|\d\d:\d\d:\d\d")
+                    .unwrap();
+            let hashes = regex::Regex::new(r"[0-9a-f]{12,}").unwrap();
+            let line = stamps.replace_all(line, |c: &regex::Captures| {
+                c[0].chars()
+                    .map(|ch| if ch.is_ascii_digit() { '0' } else { ch })
+                    .collect::<String>()
+            });
+            hashes
+                .replace_all(&line, |c: &regex::Captures| "x".repeat(c[0].len()))
+                .into_owned()
+        };
+        let mut out = String::new();
+        for y in 0..area.height {
+            let text: String = (0..area.width).map(|x| buffer[(x, y)].symbol()).collect();
+            // Die Dauer einer Session hängt an echten Zeitstempeln: Die
+            // Zeile zählt nur als Text, ohne die Dauer.
+            if let Some((head, tail)) = text.split_once(" → ")
+                && let (Some(open), Some(close)) = (tail.find('('), tail.find(')'))
+            {
+                let line = format!("{head} → {}(~){}", &tail[..open], &tail[close + 1..]);
+                out.push_str(&format!("{y:02}|{}|\n", mask(line.trim_end())));
+                continue;
+            }
+            out.push_str(&format!("{y:02}|{}|\n", mask(&text)));
+            let mut x = 0;
+            while x < area.width {
+                let style = buffer[(x, y)].style();
+                let start = x;
+                while x < area.width && buffer[(x, y)].style() == style {
+                    x += 1;
+                }
+                out.push_str(&format!(
+                    "    {start}..{x} fg={:?} bg={:?} +{:?}\n",
+                    style.fg.unwrap_or(ratatui::style::Color::Reset),
+                    style.bg.unwrap_or(ratatui::style::Color::Reset),
+                    style.add_modifier
+                ));
+            }
+        }
+        out
+    }
+
+    fn frame_of(app: &App, theme: &Theme, width: u16, height: u16) -> String {
+        let mut terminal = Terminal::new(TestBackend::new(width, height)).expect("terminal");
+        let now = Local.with_ymd_and_hms(2030, 1, 1, 12, 0, 0).unwrap();
+        terminal.draw(|f| draw(f, app, theme, now)).expect("draw");
+        dump(terminal.backend().buffer())
+    }
+
+    /// Hält die Frist an: der Countdown zählt sonst mit der echten Uhr.
+    fn freeze(app: &mut App) {
+        app.approvals_at = std::time::Instant::now() + std::time::Duration::from_secs(3600);
+    }
+
+    /// Die Szenen, die jedes Theme zeichnen können muss.
+    fn scenes() -> Vec<(&'static str, App, u16, u16)> {
+        let answers = || {
+            vec![
+                answer("apr-9 approved via chat · Bash · HEDGE-SHELL-003"),
+                answer("apr-8 rejected via control api · Edit · no-billing"),
+                answer("apr-7 timed out after 5m · Bash · HEDGE-SHELL-004"),
+            ]
+        };
+        let waiting = |mut app: App| {
+            app.on_control(Ok(vec![approval("apr-1", "bbbb2222")]), None);
+            freeze(&mut app);
+            app
+        };
+        let on = |mut app: App, keys: &[KeyCode]| {
+            for key in keys {
+                press(&mut app, *key);
+            }
+            app
+        };
+        vec![
+            ("overview", app(), 140, 32),
+            ("overview_waiting", waiting(app()), 140, 32),
+            ("overview_narrow", waiting(app()), 80, 24),
+            (
+                "overview_confirm",
+                on(waiting(app()), &[KeyCode::Char('a')]),
+                140,
+                32,
+            ),
+            (
+                "live",
+                on(app(), &[KeyCode::Char('2'), KeyCode::Char('n')]),
+                200,
+                40,
+            ),
+            ("live_session", on(app(), &[KeyCode::Enter]), 170, 40),
+            (
+                "approvals",
+                waiting(on(app_of(answers()), &[KeyCode::Char('3')])),
+                150,
+                40,
+            ),
+            (
+                "approvals_empty",
+                on(app_of(answers()), &[KeyCode::Char('3')]),
+                150,
+                40,
+            ),
+            (
+                "permissions",
+                waiting(on(app_of(answers()), &[KeyCode::Char('4')])),
+                170,
+                36,
+            ),
+            ("help", on(app(), &[KeyCode::Char('?')]), 140, 32),
+        ]
+    }
+
+    /// Vergleicht mit der abgelegten Aufnahme; `HEDGE_UPDATE_SNAPSHOTS=1`
+    /// schreibt sie neu.
+    fn check_snapshot(dir: &str, name: &str, got: &str) {
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("src/tui/snapshots")
+            .join(dir)
+            .join(format!("{name}.snap"));
+        if std::env::var_os("HEDGE_UPDATE_SNAPSHOTS").is_some() {
+            std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+            std::fs::write(&path, got).unwrap();
+            return;
+        }
+        let want = std::fs::read_to_string(&path)
+            .unwrap_or_else(|e| panic!("{}: {e} – run with HEDGE_UPDATE_SNAPSHOTS=1", path.display()));
+        if want != got {
+            let line = want
+                .lines()
+                .zip(got.lines())
+                .position(|(a, b)| a != b)
+                .unwrap_or(0);
+            panic!(
+                "{dir}/{name} differs from its snapshot at line {}:\n want {}\n  got {}",
+                line + 1,
+                want.lines().nth(line).unwrap_or(""),
+                got.lines().nth(line).unwrap_or("")
+            );
+        }
+    }
+
+    #[test]
+    fn doering_night_looks_exactly_as_recorded() {
+        for (name, app, w, h) in scenes() {
+            check_snapshot(
+                "doering-night",
+                name,
+                &frame_of(&app, &Theme::new(Depth::True), w, h),
+            );
+        }
+        let (_, app, w, h) = scenes().swap_remove(1);
+        for (name, depth) in [
+            ("overview_waiting_ansi256", Depth::Ansi256),
+            ("overview_waiting_ansi16", Depth::Ansi16),
+            ("overview_waiting_mono", Depth::Mono),
+        ] {
+            check_snapshot("doering-night", name, &frame_of(&app, &Theme::new(depth), w, h));
+        }
+    }
+
     #[test]
     fn wrap_breaks_at_spaces_cuts_long_words_and_marks_what_is_left_out() {
         assert_eq!(wrap("one two three", 9, 5), vec!["one two", "three"]);
