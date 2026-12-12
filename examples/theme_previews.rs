@@ -39,6 +39,10 @@ fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     match args.first().map(String::as_str) {
         Some("render") => render_all(Path::new(args.get(1).map_or("docs/themes", |s| s))),
+        Some("compare") => compare(
+            Path::new(args.get(1).map_or("docs/themes", |s| s)),
+            &args.iter().skip(2).map(String::as_str).collect::<Vec<_>>(),
+        ),
         Some("ansi") => {
             let mut text = String::new();
             std::io::stdin().read_to_string(&mut text).expect("stdin");
@@ -46,7 +50,9 @@ fn main() {
             std::fs::write(out, grid_svg(&ansi_grid(&text))).expect("write");
         }
         _ => {
-            eprintln!("usage: theme_previews render [dir] | ansi <out.svg> < text");
+            eprintln!(
+                "usage: theme_previews render [dir] | compare <dir> <name>… | ansi <out.svg> < text"
+            );
             std::process::exit(2);
         }
     }
@@ -271,7 +277,9 @@ fn render_all(dir: &Path) {
             for key in keys {
                 app.on_key(KeyEvent::new(*key, KeyModifiers::NONE));
             }
-            let svg = grid_svg(&buffer_grid(&draw(&app, &theme, 132, 40)));
+            // Live zeigt drei Spalten und braucht dafür ein breiteres Terminal.
+            let (w, h) = if name == "live" { (170, 44) } else { (132, 40) };
+            let svg = grid_svg(&buffer_grid(&draw(&app, &theme, w, h)));
             write(&out.join(format!("{name}.svg")), &svg);
         }
         // Dieselbe Übersicht auf einem kleinen Terminal.
@@ -301,7 +309,15 @@ fn render_all(dir: &Path) {
     )));
     write(&dir.join("signature/overview-170x48.svg"), &wide);
 
-    for name in ["overview", "live", "approvals", "permissions", "status"] {
+    compare(
+        dir,
+        &["overview", "live", "approvals", "permissions", "status"],
+    );
+}
+
+/// Legt die Bilder beider Themes nebeneinander.
+fn compare(dir: &Path, names: &[&str]) {
+    for name in names {
         let left = std::fs::read_to_string(dir.join(format!("doering-night/{name}.svg")));
         let right = std::fs::read_to_string(dir.join(format!("signature/{name}.svg")));
         if let (Ok(left), Ok(right)) = (left, right) {

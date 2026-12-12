@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="663" height="364" viewBox="0 0 663 364" font-family="'JetBrains Mono','DejaVu Sans Mono','Menlo','Consolas',monospace" font-size="15">
+<rect width="100%" height="100%" rx="8" fill="#16161d"/>
+<text x="30.0 39.0 48.0 57.0 66.0" y="46.4" fill="#fff0d8" font-weight="700">HEDGE</text>
+<text x="84.0 93.0 102.0 111.0 120.0 129.0" y="46.4" fill="#91849f">v0.1.0</text>
+<path d="M30.5 69.0L38.5 55.0" stroke="#ff4fa3" stroke-width="1.6" fill="none" stroke-linecap="square"/>
+<path d="M39.5 69.0L47.5 55.0" stroke="#ff4fa3" stroke-width="1.6" fill="none" stroke-linecap="square"/>
+<text x="57.0 66.0 75.0 84.0 93.0 102.0 120.0 129.0 138.0 147.0 156.0 165.0" y="66.4" fill="#ff4fa3" font-weight="700">SYSTEMSTATUS</text>
+<text x="390.0 408.0 417.0 426.0 435.0 444.0 453.0 462.0 471.0 480.0 489.0 498.0" y="66.4" fill="#6ee7a0" font-weight="700">●OPERATIONAL</text>
+<path d="M30.0 82.0H39.0" stroke="#91849f" stroke-width="1" fill="none" stroke-linecap="square"/>
+<path d="M39.0 82.0H48.0" stroke="#91849f" stroke-width="1" fill="none" stroke-linecap="square"/>
+<path d="M48.0 82.0H57.0" stroke="#91849f" stroke-width="1" fill="none" stroke-linecap="square"/>
+<path d="M57.0 82.0H66.0" stroke="#91849f" stroke-width="1" fill="none" stroke-linecap="square"/>
+<path d="M66.0 82.0H75.0" stroke="#91849f" stroke-width="1" fill="none" stroke-linecap="square"/>
+<path d="M75.0 82.0H84.0" stroke="#91849f" stroke-width="1" fill="none" stroke-linecap="square"/>
+<path d="M84.0 82.0H93.0" stroke="#91849f" stroke-width="1" fill="none" stroke-linecap="square"/>
+<path d="M93.0 82.0H102.0" stroke="#91849f" stroke-width="1" fill="none" stroke-linecap="square"/>
+<path d="M102.0 82.0H111.0" stroke="#91849f" stroke-width="1" fill="none" stroke-linecap="square"/>
+<path d="M111.0 82.0H120.0" stroke="#91849f" stroke-width="1" fill="none" stroke-linecap="square"/>
+<path d="M120.0 82.0H129.0" stroke="#91849f" stroke-width="1" fill="none" stroke-linecap="square"/>
+<path d="M129.0 82.0H138.0" stroke="#91849f" stroke-width="1" fill="none" stroke-linecap="square"/>
+<path d="M138.0 82.0H147.0" stroke="#91849f" stroke-width="1" fill="none" stroke-linecap="square"/>
+<path d="M147.0 82.0H156.0" stroke="#91849f" stroke-width="1" fill="none" stroke-linecap="square"/>
+<path d="M156.0 82.0H165.0" stroke="#91849f" stroke-width="1" fill="none" stroke-linecap="square"/>
+<path d="M165.0 82.0H174.0" stroke="#91849f" stroke-width="1" fill="none" stroke-linecap="square"/>
+<path d="M174.0 82.0H183.0" stroke="#91849f" stroke-width="1" fill="none" stroke-linecap="square"/>
+<path d="M183.0 82.0H192.0" stroke="#91849f" stroke-width="1" fill="none" stroke-linecap="square"/>
+<path d="M192.0 82.0H201.0" stroke="#91849f" stroke-width="1" fill="none" stroke-linecap="square"/>
+<path d="M201.0 82.0H210.0" stroke="#91849f" stroke-width="1" fill="none" stroke-linecap="square"/>
+<path d="M210.0 82.0H219.0" stroke="#91849f" stroke-width="1" fill="none" stroke-linecap="square"/>
+<path d="M219.0 82.0H228.0" stroke="#91849f" stroke-width="1" fill="none" stroke-linecap="square"/>
+<path d="M228.0 82.0H237.0" stroke="#91849f" stroke-width="1" fill="none" stroke-linecap="square"/>
+<path d="M237.0 82.0H246.0" stroke="#91849f" stroke-width="1" fill="none" stroke-linecap="square"/>
+<path d="M246.0 82.0H255.0" stroke="#91849f" stroke-width="1" fill="none" stroke-linecap="square"/>
+<path d="M255.0 82.0H264.0" stroke="#91849f" stroke-width="1" fill="none" stroke-linecap="square"/>
+<path d="M264.0 82.0H273.0" stroke="#91849f" stroke-width="1" fill="none" stroke-linecap="square"/>
+<path d="M273.0 82.0H282.0" stroke="#91849f" stroke-width="1" fill="none" stroke-linecap="square"/>
+<path d="M282.0 82.0H291.0" stroke="#91849f" stroke-width="1" fill="none" stroke-linecap="square"/>
+<path d="M291.0 82.0H300.0" stroke="#91849f" stroke-width="1" fill="none" stroke-linecap="square"/>
+<path d="M300.0 82.0H309.0" stroke="#91849f" stroke-width="1" fill="none" stroke-linecap="square"/>
+<path d="M309.0 82.0H318.0" stroke="#91849f" stroke-width="1" fill="none" stroke-linecap="square"/>
+<path d="M318.0 82.0H327.0" stroke="#91849f" stroke-width="1" fill="none" stroke-linecap="square"/>
+<path d="M327.0 82.0H336.0" stroke="#91849f" stroke-width="1" fill="none" stroke-linecap="square"/>
+<path d="M336.0 82.0H345.0" stroke="#91849f" stroke-width="1" fill="none" stroke-linecap="square"/>
+<path d="M345.0 82.0H354.0" stroke="#91849f" stroke-width="1" fill="none" stroke-linecap="square"/>
+<path d="M354.0 82.0H363.0" stroke="#91849f" stroke-width="1" fill="none" stroke-linecap="square"/>
+<path d="M363.0 82.0H372.0" stroke="#91849f" stroke-width="1" fill="none" stroke-linecap="square"/>
+<path d="M372.0 82.0H381.0" stroke="#91849f" stroke-width="1" fill="none" stroke-linecap="square"/>
+<path d="M381.0 82.0H390.0" stroke="#91849f" stroke-width="1" fill="none" stroke-linecap="square"/>
+<path d="M390.0 82.0H399.0" stroke="#91849f" stroke-width="1" fill="none" stroke-linecap="square"/>
+<path d="M399.0 82.0H408.0" stroke="#91849f" stroke-width="1" fill="none" stroke-linecap="square"/>
+<path d="M408.0 82.0H417.0" stroke="#91849f" stroke-width="1" fill="none" stroke-linecap="square"/>
+<path d="M417.0 82.0H426.0" stroke="#91849f" stroke-width="1" fill="none" stroke-linecap="square"/>
+<path d="M426.0 82.0H435.0" stroke="#91849f" stroke-width="1" fill="none" stroke-linecap="square"/>
+<path d="M435.0 82.0H444.0" stroke="#91849f" stroke-width="1" fill="none" stroke-linecap="square"/>
+<path d="M444.0 82.0H453.0" stroke="#91849f" stroke-width="1" fill="none" stroke-linecap="square"/>
+<path d="M453.0 82.0H462.0" stroke="#91849f" stroke-width="1" fill="none" stroke-linecap="square"/>
+<path d="M462.0 82.0H471.0" stroke="#91849f" stroke-width="1" fill="none" stroke-linecap="square"/>
+<path d="M471.0 82.0H480.0" stroke="#91849f" stroke-width="1" fill="none" stroke-linecap="square"/>
+<path d="M480.0 82.0H489.0" stroke="#91849f" stroke-width="1" fill="none" stroke-linecap="square"/>
+<path d="M489.0 82.0H498.0" stroke="#91849f" stroke-width="1" fill="none" stroke-linecap="square"/>
+<path d="M498.0 82.0H507.0" stroke="#91849f" stroke-width="1" fill="none" stroke-linecap="square"/>
+<text x="30.0 39.0 48.0 57.0 66.0 75.0" y="106.4" fill="#c9bdd0">policy</text>
+<text x="138.0 147.0 156.0 165.0 174.0" y="106.4" fill="#d6d6dd" font-weight="700">BLOCK</text>
+<text x="210.0 219.0 237.0 246.0 255.0 264.0" y="106.4" fill="#d6d6dd">up2.1h</text>
+<text x="30.0 39.0 48.0 57.0 66.0 75.0 84.0 93.0 102.0" y="126.4" fill="#c9bdd0">listening</text>
+<text x="138.0 147.0 156.0 165.0 174.0 183.0 192.0 201.0 210.0 219.0 228.0 237.0 246.0 255.0 264.0" y="126.4" fill="#d6d6dd">127.0.0.1:18765</text>
+<text x="30.0 39.0 48.0 57.0 66.0 75.0 84.0 93.0" y="146.4" fill="#c9bdd0">requests</text>
+<text x="138.0 147.0 156.0 174.0 183.0 192.0 201.0 210.0 228.0 237.0 246.0 255.0 264.0 282.0 300.0 318.0 327.0 336.0 345.0 354.0 363.0 372.0 381.0 399.0 417.0 426.0 435.0 444.0 453.0 462.0 471.0 480.0 489.0 507.0 516.0 534.0 543.0 552.0 561.0 570.0 579.0 588.0 597.0" y="146.4" fill="#d6d6dd">128sincestart–4blocked,9redacted,12findings</text>
+<text x="30.0 39.0 48.0 57.0 75.0 84.0 93.0 102.0 111.0" y="166.4" fill="#c9bdd0">toolcalls</text>
+<text x="138.0 147.0 165.0 174.0 183.0 192.0 201.0 219.0 237.0 246.0 255.0 264.0 273.0 282.0 291.0" y="166.4" fill="#d6d6dd">96seen,5stopped</text>
+<text x="327.0 336.0 345.0 363.0 372.0 381.0 390.0 399.0 408.0 426.0 435.0 444.0 453.0 462.0 471.0 480.0 489.0 498.0" y="166.4" fill="#d6d6dd">(14rules,enforced)</text>
+<text x="30.0 39.0 48.0 57.0 66.0 75.0 84.0 93.0 102.0" y="186.4" fill="#c9bdd0">approvals</text>
+<text x="138.0 156.0 165.0 174.0 183.0 192.0 201.0 210.0" y="186.4" fill="#ffbf69" font-weight="700">1waiting</text>
+<text x="228.0" y="186.4" fill="#d6d6dd">→</text>
+<text x="246.0 255.0 264.0 273.0 282.0 300.0 309.0 318.0 327.0 336.0 345.0 354.0 363.0 372.0" y="186.4" fill="#a78bfa">hedgeapprovals</text>
+<text x="30.0 39.0 48.0 57.0 66.0 75.0 84.0" y="206.4" fill="#c9bdd0">witness</text>
+<text x="138.0 147.0 156.0 165.0 174.0 183.0 192.0 201.0 210.0 219.0 228.0 237.0 246.0 255.0 264.0 273.0 282.0 291.0 300.0 309.0 318.0 327.0" y="206.4" fill="#d6d6dd">~/.hedge/witness.jsonl</text>
+<text x="354.0 363.0 372.0 381.0 399.0 408.0 417.0 426.0 435.0 444.0 453.0 462.0 471.0 480.0 489.0 498.0 507.0 516.0 525.0 534.0 543.0 552.0 561.0 570.0 579.0 588.0 597.0 606.0" y="206.4" fill="#d6d6dd">head9f2c41d7a05be8136c7d90a…</text>
+<text x="138.0 147.0 156.0 165.0 174.0 183.0 201.0 210.0 219.0 228.0 237.0 246.0 255.0 273.0 282.0 291.0 309.0 318.0 327.0 336.0 354.0 363.0 372.0 390.0 399.0 408.0 417.0 426.0 435.0 444.0 462.0 471.0 480.0 489.0 498.0 507.0 516.0 525.0 543.0 552.0 570.0 579.0 597.0 606.0 615.0 624.0" y="226.4" fill="#91849f">activesegment403KiB,128entries(rotatesat64MiB)</text>
+<text x="30.0 39.0 48.0 57.0 66.0 75.0 84.0 93.0" y="246.4" fill="#c9bdd0">presidio</text>
+<text x="138.0" y="246.4" fill="#6ee7a0">●</text>
+<text x="156.0 165.0 174.0 183.0 192.0" y="246.4" fill="#6ee7a0" font-weight="700">ready</text>
+<text x="219.0 228.0 237.0 255.0 264.0 282.0 300.0 309.0 318.0 327.0 336.0 345.0 354.0 363.0 381.0 399.0 408.0 417.0 435.0 444.0 453.0 462.0 471.0 480.0 498.0 507.0 516.0 534.0 543.0 552.0 561.0 579.0 588.0 597.0 606.0 615.0" y="246.4" fill="#d6d6dd">de,en·enforced·432texts,28%fromcache</text>
+<text x="30.0 39.0 48.0 57.0 66.0 75.0" y="266.4" fill="#c9bdd0">tokens</text>
+<text x="138.0 147.0 156.0 165.0 174.0 192.0 201.0 210.0 219.0 228.0 237.0 255.0 264.0 273.0 282.0 291.0 300.0 318.0 327.0 345.0 354.0 363.0 372.0 390.0 399.0 408.0 417.0 426.0" y="266.4" fill="#d6d6dd">localtoday:611.4kof2.0M(30%)</text>
+<path d="M30.5 309.0L38.5 295.0" stroke="#ff4fa3" stroke-width="1.6" fill="none" stroke-linecap="square"/>
+<path d="M39.5 309.0L47.5 295.0" stroke="#ff4fa3" stroke-width="1.6" fill="none" stroke-linecap="square"/>
+<text x="57.0 66.0 75.0 84.0" y="306.4" fill="#ff4fa3" font-weight="700">NEXT</text>
+<text x="30.0 39.0 48.0 57.0 66.0 84.0 93.0 102.0 111.0 120.0" y="326.4" fill="#a78bfa">hedgewatch</text>
+<text x="30.0 39.0 48.0 57.0 66.0 84.0 93.0 102.0 111.0 120.0 129.0 138.0 147.0 156.0" y="346.4" fill="#a78bfa">hedgeapprovals</text>
+</svg>
