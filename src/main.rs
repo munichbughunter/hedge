@@ -1,9 +1,7 @@
-use clap::Parser;
-
 #[tokio::main]
 async fn main() {
     reset_sigpipe();
-    let cli = hedge::cli::Cli::parse();
+    let cli = hedge::cli::parse();
     match hedge::cli::run(cli).await {
         Ok(code) => std::process::exit(code),
         Err(e) => {

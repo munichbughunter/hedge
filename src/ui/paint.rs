@@ -141,16 +141,25 @@ impl Paint for &str {
 const RULE_WIDTH: usize = 53;
 
 /// Die Überschrift eines Abschnitts. Signature schreibt `╱╱ TITEL`; Doering
-/// Night setzt den Titel fett, wie er immer war.
+/// Night setzt den Titel fett, wie er immer war (`Next:` bleibt `Next:`).
 pub fn heading(title: &str) -> String {
     let ui = current();
     if ui.decor {
-        branding::heading(&title.to_uppercase(), ui.prefs.unicode)
-            .role(Role::Heading)
-            .to_string()
+        branding::heading(
+            &title.trim_end_matches(':').to_uppercase(),
+            ui.prefs.unicode,
+        )
+        .role(Role::Heading)
+        .to_string()
     } else {
         title.strong().to_string()
     }
+}
+
+/// Eine Überschrift, die es nur in Signature gibt: Doering Night beginnt
+/// dort ohne Titel, und Pipes bekommen keine neue Zeile.
+pub fn extra_heading(title: &str) -> Option<String> {
+    current().decor.then(|| heading(title))
 }
 
 /// Eine waagerechte Linie in der Farbe der Nebensachen.

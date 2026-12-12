@@ -401,6 +401,95 @@ pub enum AdminCommand {
     },
 }
 
+/// Liest die Kommandozeile. Die Hilfe (`--help`) entsteht dabei schon,
+/// deshalb steht das Theme hier bereits fest – soweit es sich ohne
+/// vollständiges Parsen erkennen lässt.
+pub fn parse() -> Cli {
+    use clap::{CommandFactory, FromArgMatches};
+    let args: Vec<String> = std::env::args().collect();
+    let value_of = |long: &str, short: Option<&str>| -> Option<String> {
+        args.iter().enumerate().find_map(|(i, arg)| {
+            if let Some(v) = arg.strip_prefix(&format!("{long}=")) {
+                return Some(v.to_owned());
+            }
+            (arg == long || Some(arg.as_str()) == short)
+                .then(|| args.get(i + 1).cloned())
+                .flatten()
+        })
+    };
+    let config = value_of("--config", Some("-c"))
+        .or_else(|| std::env::var("HEDGE_CONFIG").ok())
+        .map(PathBuf::from);
+    let over = ui::Overrides {
+        cli_theme: value_of("--theme", None).and_then(|v| v.parse().ok()),
+        cli_color: value_of("--color", None).and_then(|v| v.parse().ok()),
+        ..ui::Overrides::default()
+    }
+    .with_env();
+    // Ein ungültiger Wert wird beim eigentlichen Parsen gemeldet.
+    let look = ui::Ui::resolve(
+        &over,
+        ui::UiConfig::peek(&config::resolve_config_path(config.as_deref())),
+        &ui::Env::read(),
+    )
+    .unwrap_or(ui::Ui::plain());
+    let mut command = Cli::command();
+    if let Some(styles) = help_styles(look) {
+        command = command.styles(styles).color(if look.colors {
+            clap::ColorChoice::Always
+        } else {
+            clap::ColorChoice::Never
+        });
+        if look.prefs.branding {
+            command = command.before_help(format!(
+                "{}  {}",
+                ui::branding::NAME,
+                ui::branding::tagline(look.prefs.unicode)
+            ));
+        }
+    }
+    Cli::from_arg_matches(&command.get_matches()).unwrap_or_else(|e| e.exit())
+}
+
+/// Die Farben der Hilfe in Signature. Doering Night bleibt bei der Hilfe,
+/// wie clap sie von sich aus zeigt.
+fn help_styles(look: ui::Ui) -> Option<clap::builder::Styles> {
+    use clap::builder::styling::{Ansi256Color, AnsiColor, Color, RgbColor, Style};
+    if !look.decor {
+        return None;
+    }
+    let style = |role: ui::Role| -> Style {
+        let l = ui::semantic::cli_look(look.theme, look.cli_depth, role);
+        let color = l.fg.map(|fg| match fg {
+            ui::semantic::Fg::Rgb(r, g, b) => Color::Rgb(RgbColor(r, g, b)),
+            ui::semantic::Fg::Indexed(i) => Color::Ansi256(Ansi256Color(i)),
+            ui::semantic::Fg::Named(code) => Color::Ansi(match code {
+                31 => AnsiColor::Red,
+                32 => AnsiColor::Green,
+                33 => AnsiColor::Yellow,
+                34 => AnsiColor::Blue,
+                35 => AnsiColor::Magenta,
+                36 => AnsiColor::Cyan,
+                95 => AnsiColor::BrightMagenta,
+                _ => AnsiColor::White,
+            }),
+        });
+        let style = Style::new().fg_color(color);
+        let style = if l.bold { style.bold() } else { style };
+        if l.dim { style.dimmed() } else { style }
+    };
+    Some(
+        clap::builder::Styles::styled()
+            .header(style(ui::Role::Heading))
+            .usage(style(ui::Role::Heading))
+            .literal(style(ui::Role::Command))
+            .placeholder(style(ui::Role::Label))
+            .valid(style(ui::Role::Ok))
+            .invalid(style(ui::Role::Warn))
+            .error(style(ui::Role::Bad).bold()),
+    )
+}
+
 /// Führt das Kommando aus und liefert den Exit-Code.
 pub async fn run(cli: Cli) -> Result<i32> {
     let config_path = config::resolve_config_path(cli.config.as_deref());
@@ -732,12 +821,19 @@ fn print_banner(
         None => "disabled".warn().to_string(),
     };
     println!();
-    println!(
-        "  {} {}   mode: {}",
-        "hedge".strong(),
-        env!("CARGO_PKG_VERSION"),
-        mode_colored(cfg.mode)
-    );
+    match ui::paint::wordmark(Some(env!("CARGO_PKG_VERSION"))) {
+        // Signature: Wortmarke und Slogan, dann der Modus als eigene Zeile.
+        Some(mark) => {
+            println!("  {mark}   {}", ui::paint::tagline().unwrap_or_default());
+            println!("  {} {}", pad("mode", 11).label(), mode_colored(cfg.mode));
+        }
+        None => println!(
+            "  {} {}   mode: {}",
+            "hedge".strong(),
+            env!("CARGO_PKG_VERSION"),
+            mode_colored(cfg.mode)
+        ),
+    }
     println!(
         "  config      {}  {}",
         config_path.display(),
@@ -1069,7 +1165,7 @@ async fn cmd_init(
         return Ok(1);
     }
     println!();
-    println!("  {}", "Next:".strong());
+    println!("  {}", ui::paint::heading("Next:"));
     let step = |n: usize, cmd: &str, what: &str| {
         println!("    {n}. {}   {what}", pad(cmd, 34).command());
     };
@@ -1243,7 +1339,7 @@ fn cmd_deploy_compose(
     }
 
     println!();
-    println!("  {}", "Next:".strong());
+    println!("  {}", ui::paint::heading("Next:"));
     let mut n = 0;
     let mut step = |what: String, note: &str| {
         n += 1;
@@ -1319,6 +1415,7 @@ fn cmd_check(config_path: &Path) -> Result<i32> {
 }
 
 fn print_config_summary(cfg: &Config) {
+    extra_heading("configuration");
     println!(
         "  mode        {}  {}",
         mode_colored(cfg.mode),
@@ -1516,6 +1613,7 @@ fn cmd_rules(config_path: &Path, command: Option<RulesCommand>, patterns: bool) 
     match command {
         None => {
             println!();
+            extra_heading("tool rules");
             println!("  tools       {}", tools_line(&cfg, &policy));
             println!();
             if policy.rules().is_empty() {
@@ -1637,6 +1735,7 @@ fn cmd_verify(
 
 fn print_verify_report(path: &Path, report: &VerifyReport, pinned: bool, anchored: bool) {
     println!();
+    extra_heading("witness verification");
     println!("  witness   {}", path.display());
     println!("  entries   {}", report.entries);
     if let (Some(first), Some(last)) = (&report.first_ts, &report.last_ts) {
@@ -1961,7 +2060,7 @@ fn print_entry(e: &Entry, view: &TailView) {
                 );
                 println!(
                     "          {} {}   {}",
-                    "│".quiet(),
+                    ui::paint::sub_mark().quiet(),
                     format!("hedge approve {id}").good(),
                     format!("hedge deny {id}").bad()
                 );
@@ -2058,7 +2157,7 @@ fn print_entry(e: &Entry, view: &TailView) {
         human_duration(e.duration_ms),
     );
 
-    let sub = |text: String| println!("          {} {text}", "│".quiet());
+    let sub = |text: String| println!("          {} {text}", ui::paint::sub_mark().quiet());
     if let Some(d) = &e.detail {
         sub(format!("{} {d}", pad("why", 7).quiet()));
     }
@@ -2353,6 +2452,7 @@ async fn cmd_sessions(
         println!();
         return Ok(0);
     }
+    extra_heading("sessions");
     println!(
         "  {}",
         format!(
@@ -2436,7 +2536,11 @@ async fn cmd_report(
     println!();
     println!(
         "  {}  {}",
-        "hedge report".strong(),
+        if ui::current().decor {
+            ui::paint::heading("security report")
+        } else {
+            "hedge report".strong().to_string()
+        },
         match &since {
             Some(s) => format!("last {s}"),
             None => "all time".into(),
@@ -2567,7 +2671,7 @@ fn section(title: &str, map: &BTreeMap<String, usize>, show: impl Fn(&str) -> St
         return;
     }
     println!();
-    println!("  {}", title.strong());
+    println!("  {}", ui::paint::heading(title));
     for (k, n) in sorted_desc(map).into_iter().take(10) {
         println!("    {n:>6}  {}", show(k));
     }
@@ -2966,6 +3070,7 @@ async fn cmd_status(config_path: &Path, remote: Remote, json: bool) -> Result<i3
     if let Some((local, cfg)) = &local {
         let d = local.diagnosis(cfg);
         println!();
+        extra_heading("claude code");
         service::print_diagnosis(&d);
         if d.level == service::Level::Error {
             code = 1;
@@ -2998,32 +3103,83 @@ async fn cmd_status(config_path: &Path, remote: Remote, json: bool) -> Result<i3
         println!("{}", serde_json::to_string_pretty(&s)?);
         return Ok(0);
     }
+    print!("{}", status_report(&s));
+    println!();
+    Ok(code)
+}
+
+/// Der Zustand eines laufenden Hedge in Zeilen für Menschen – aus dem, was
+/// `/_hedge/status` meldet. Reiner Text: `--json` geht nie hier durch.
+pub fn status_report(s: &Value) -> String {
+    let mut out = String::new();
+    let mut put = |text: String| {
+        out.push_str(&text);
+        out.push('\n');
+    };
     let n = |v: &Value| v.as_u64().unwrap_or(0);
     let since = &s["since_start"];
-    println!();
-    println!(
-        "  {} {}   mode: {}   up {}",
-        "hedge".strong(),
-        s["version"].as_str().unwrap_or("?"),
-        s["mode"].as_str().unwrap_or("?").strong(),
-        human_duration(n(&s["uptime_secs"]) * 1000)
-    );
-    println!("  listening   {}", s["listen"].as_str().unwrap_or("?"));
+    let decor = ui::current().decor;
+    put(String::new());
+    if decor {
+        // Signature: Wortmarke, dann die Überschrift mit dem Zustand daneben.
+        if let Some(mark) = ui::paint::wordmark(s["version"].as_str()) {
+            put(format!("  {mark}"));
+        }
+        let state = match s["not_ready"].as_str() {
+            Some(_) => "✗ NOT READY".bad().strong(),
+            None => "● OPERATIONAL".good().strong(),
+        };
+        put(format!(
+            "  {}",
+            ui::paint::heading_with("system status", &state)
+        ));
+        put(format!("  {}", ui::paint::rule()));
+        put(format!(
+            "  {} {}   up {}",
+            pad("policy", 11).label(),
+            s["mode"].as_str().unwrap_or("?").to_uppercase().strong(),
+            human_duration(n(&s["uptime_secs"]) * 1000)
+        ));
+    } else {
+        put(format!(
+            "  {} {}   mode: {}   up {}",
+            "hedge".strong(),
+            s["version"].as_str().unwrap_or("?"),
+            s["mode"].as_str().unwrap_or("?").strong(),
+            human_duration(n(&s["uptime_secs"]) * 1000)
+        ));
+    }
+    put(format!(
+        "  {} {}",
+        pad("listening", 11).label(),
+        s["listen"].as_str().unwrap_or("?")
+    ));
     if let Some(c) = s["control_listen"].as_str() {
-        println!("  control     {c}  {}", "(own address)".quiet());
+        put(format!(
+            "  {} {c}  {}",
+            pad("control", 11).label(),
+            "(own address)".quiet()
+        ));
     }
     if let Some(why) = s["not_ready"].as_str() {
-        println!("  ready       {} {}", fail(), why.bad().strong());
+        put(format!(
+            "  {} {} {}",
+            pad("ready", 11).label(),
+            fail(),
+            why.bad().strong()
+        ));
     }
-    println!(
-        "  requests    {} since start – {} blocked, {} redacted, {} findings",
+    put(format!(
+        "  {} {} since start – {} blocked, {} redacted, {} findings",
+        pad("requests", 11).label(),
         n(&since["requests"]),
         n(&since["blocked"]),
         n(&since["redacted"]),
         n(&since["findings"])
-    );
-    println!(
-        "  tool calls  {} seen, {} stopped   ({} rules, {})",
+    ));
+    put(format!(
+        "  {} {} seen, {} stopped   ({} rules, {})",
+        pad("tool calls", 11).label(),
         n(&since["tool_calls"]),
         n(&since["tool_calls_stopped"]),
         n(&s["tools"]["rules"]),
@@ -3032,29 +3188,35 @@ async fn cmd_status(config_path: &Path, remote: Remote, json: bool) -> Result<i3
         } else {
             "flag only"
         }
-    );
+    ));
     let pending = n(&s["tools"]["pending_approvals"]);
     if pending > 0 {
-        println!(
-            "  approvals   {} → {}",
+        put(format!(
+            "  {} {} → {}",
+            pad("approvals", 11).label(),
             format!("{pending} waiting").warn().strong(),
             "hedge approvals".command()
-        );
+        ));
     } else {
-        println!("  approvals   {}", "none waiting".quiet());
+        put(format!(
+            "  {} {}",
+            pad("approvals", 11).label(),
+            "none waiting".quiet()
+        ));
     }
     if let Some(w) = s["witness"].as_object() {
-        println!(
-            "  witness     {}  head {}",
+        put(format!(
+            "  {} {}  head {}",
+            pad("witness", 11).label(),
             w["path"].as_str().unwrap_or("?"),
             w["head"]
                 .as_str()
                 .map(|h| truncate(h, 24))
                 .unwrap_or_else(|| "-".into())
-        );
+        ));
         // Ältere Versionen melden diese Felder nicht; dann bleibt es bei der Zeile oben.
         if w.get("ok").and_then(Value::as_bool) == Some(false) {
-            println!(
+            put(format!(
                 "              {} {}",
                 fail(),
                 format!(
@@ -3062,7 +3224,7 @@ async fn cmd_status(config_path: &Path, remote: Remote, json: bool) -> Result<i3
                     w.get("last_error").and_then(Value::as_str).unwrap_or("?")
                 )
                 .bad()
-            );
+            ));
         }
         if let Some(bytes) = w.get("segment_bytes").and_then(Value::as_u64) {
             let closed = w.get("segments").and_then(Value::as_u64).unwrap_or(0);
@@ -3083,33 +3245,41 @@ async fn cmd_status(config_path: &Path, remote: Remote, json: bool) -> Result<i3
                     human_bytes(w.get("segments_bytes").and_then(Value::as_u64).unwrap_or(0))
                 ));
             }
-            println!("              {}", line.quiet());
+            put(format!("              {}", line.quiet()));
         }
     } else {
-        println!("  witness     {}", "disabled".warn());
+        put(format!(
+            "  {} {}",
+            pad("witness", 11).label(),
+            "disabled".warn()
+        ));
     }
     match presidio::one_line(&s["presidio"]) {
         Some(line) => {
-            println!("  presidio    {line}");
+            put(format!("  {} {line}", pad("presidio", 11).label()));
             if s["presidio"]["state"] != "ready"
                 && let Some(hint) = s["presidio"]["hint"].as_str()
             {
-                println!("              → {}", hint.command());
+                put(format!("              → {}", hint.command()));
             }
         }
-        None => println!("  presidio    {}", "off".quiet()),
+        None => put(format!(
+            "  {} {}",
+            pad("presidio", 11).label(),
+            "off".quiet()
+        )),
     }
     // Die Zeile "ready" oben nennt den Grund; hier steht, was er bedeutet.
     if s["not_ready"]
         .as_str()
         .is_some_and(|why| why.contains("presidio"))
     {
-        println!(
+        put(format!(
             "              {}",
             "requests that need presidio are rejected until it is back"
                 .bad()
                 .strong()
-        );
+        ));
     }
     let daily = n(&s["budget"]["daily_tokens"]);
     if let Some(used) = s["budget"]["used_today"]
@@ -3129,15 +3299,30 @@ async fn cmd_status(config_path: &Path, remote: Remote, json: bool) -> Result<i3
             } else {
                 String::new()
             };
-            println!(
-                "  tokens      {} today: {}{limit}",
+            put(format!(
+                "  {} {} today: {}{limit}",
+                pad("tokens", 11).label(),
                 u["client"].as_str().unwrap_or("?"),
                 human_count(tokens)
-            );
+            ));
         }
     }
-    println!();
-    Ok(code)
+    if decor {
+        // Was als Nächstes sinnvoll ist – Befehle zum Abtippen.
+        put(String::new());
+        put(format!("  {}", ui::paint::heading("next")));
+        put(format!("  {}", "hedge watch".command()));
+        if n(&s["tools"]["pending_approvals"]) > 0 {
+            put(format!("  {}", "hedge approvals".command()));
+        }
+        if s["presidio"]["state"] != "ready"
+            && s["presidio"]["state"] != "off"
+            && !s["presidio"].is_null()
+        {
+            put(format!("  {}", "hedge presidio status".command()));
+        }
+    }
+    out
 }
 
 async fn cmd_approvals(config_path: &Path, remote: Remote, json: bool) -> Result<i32> {
@@ -3156,6 +3341,7 @@ async fn cmd_approvals(config_path: &Path, remote: Remote, json: bool) -> Result
         println!();
         return Ok(0);
     }
+    extra_heading("action required");
     for a in &list {
         let left = human_duration(a.expires_in_secs * 1000);
         let chat = a.kind == "chat";
@@ -3776,7 +3962,7 @@ async fn cmd_rotate(config_path: &Path, remote: Remote) -> Result<i32> {
 async fn cmd_doctor(config_path: &Path) -> Result<i32> {
     let mut problems = 0;
     println!();
-    println!("  {}", "hedge doctor".strong());
+    title_block("hedge doctor", "system diagnostics");
     println!();
 
     // 1. Config
@@ -4088,6 +4274,8 @@ async fn cmd_doctor(config_path: &Path) -> Result<i32> {
     if problems == 0 {
         println!("  {} {}", ok(), "everything looks good".good());
     } else {
+        // Signature nennt beim Namen, dass jetzt jemand etwas tun muss.
+        extra_heading("action required");
         println!(
             "  {} {}",
             fail(),
@@ -4099,6 +4287,27 @@ async fn cmd_doctor(config_path: &Path) -> Result<i32> {
 }
 
 // ---------- helpers ----------
+
+/// Der Kopf eines Kommandos. Doering Night: der Name, fett. Signature: die
+/// Wortmarke (wenn Branding an ist), die Überschrift, eine Linie.
+fn title_block(night: &str, signature: &str) {
+    if !ui::current().decor {
+        println!("  {}", night.strong());
+        return;
+    }
+    if let Some(mark) = ui::paint::wordmark(None) {
+        println!("  {mark}");
+    }
+    println!("  {}", ui::paint::heading(signature));
+    println!("  {}", ui::paint::rule());
+}
+
+/// Eine Überschrift, die nur Signature zeigt – und nur auf dem Terminal.
+fn extra_heading(title: &str) {
+    if let Some(heading) = ui::paint::extra_heading(title) {
+        println!("  {heading}");
+    }
+}
 
 /// Ein zentraler Hedge: am Netz, oder hinter einem Reverse Proxy mit Clients
 /// und Admins. Seine Agents laufen auf anderen Rechnern.
