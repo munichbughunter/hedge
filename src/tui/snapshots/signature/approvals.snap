@@ -1,0 +1,244 @@
+00| HEDGE                                                                                                                        ● PROXY LIVE   00:00:00 |
+    0..1 fg=Rgb(255, 240, 216) bg=Rgb(20, 20, 38) +NONE
+    1..6 fg=Rgb(255, 240, 216) bg=Rgb(20, 20, 38) +BOLD
+    6..126 fg=Rgb(255, 240, 216) bg=Rgb(20, 20, 38) +NONE
+    126..138 fg=Rgb(110, 231, 160) bg=Rgb(20, 20, 38) +BOLD
+    138..141 fg=Rgb(255, 240, 216) bg=Rgb(20, 20, 38) +NONE
+    141..149 fg=Rgb(145, 132, 159) bg=Rgb(20, 20, 38) +NONE
+    149..150 fg=Rgb(255, 240, 216) bg=Rgb(20, 20, 38) +NONE
+01| ╱╱ YOUR AI. YOUR RULES.                                                                                                 ✓ CHAIN VERIFIED · 7 records |
+    0..1 fg=Rgb(255, 240, 216) bg=Rgb(20, 20, 38) +NONE
+    1..24 fg=Rgb(255, 79, 163) bg=Rgb(20, 20, 38) +NONE
+    24..121 fg=Rgb(255, 240, 216) bg=Rgb(20, 20, 38) +NONE
+    121..137 fg=Rgb(110, 231, 160) bg=Rgb(20, 20, 38) +NONE
+    137..149 fg=Rgb(201, 189, 208) bg=Rgb(20, 20, 38) +NONE
+    149..150 fg=Rgb(255, 240, 216) bg=Rgb(20, 20, 38) +NONE
+02|  01 OVERVIEW   02 LIVE   03 APPROVALS [1]   04 PERMISSIONS                                                                                           |
+    0..1 fg=Rgb(255, 240, 216) bg=Rgb(20, 20, 38) +NONE
+    1..14 fg=Rgb(201, 189, 208) bg=Rgb(35, 35, 59) +NONE
+    14..15 fg=Rgb(255, 240, 216) bg=Rgb(20, 20, 38) +NONE
+    15..24 fg=Rgb(201, 189, 208) bg=Rgb(35, 35, 59) +NONE
+    24..25 fg=Rgb(255, 240, 216) bg=Rgb(20, 20, 38) +NONE
+    25..43 fg=Rgb(20, 20, 38) bg=Rgb(255, 240, 216) +BOLD
+    43..44 fg=Rgb(255, 240, 216) bg=Rgb(20, 20, 38) +NONE
+    44..60 fg=Rgb(201, 189, 208) bg=Rgb(35, 35, 59) +NONE
+    60..150 fg=Rgb(255, 240, 216) bg=Rgb(20, 20, 38) +NONE
+03|                                                                                                                                                      |
+    0..150 fg=Rgb(255, 240, 216) bg=Rgb(20, 20, 38) +NONE
+04| ╱╱ ACTION REQUIRED ──────────────────────────────────────────────────────────────────────────────────────────────────────── 01 PENDING · 3 answered  |
+    0..1 fg=Rgb(255, 240, 216) bg=Rgb(20, 20, 38) +NONE
+    1..20 fg=Rgb(255, 79, 163) bg=Rgb(20, 20, 38) +BOLD
+    20..124 fg=Rgb(73, 58, 89) bg=Rgb(20, 20, 38) +NONE
+    124..148 fg=Rgb(201, 189, 208) bg=Rgb(20, 20, 38) +NONE
+    148..150 fg=Rgb(255, 240, 216) bg=Rgb(20, 20, 38) +NONE
+05|   Calls hedge is holding until a person answers. An answer binds to the exact call, is signed into the witness and works once.                       |
+    0..1 fg=Rgb(255, 240, 216) bg=Rgb(20, 20, 38) +NONE
+    1..2 fg=Rgb(255, 240, 216) bg=Rgb(35, 35, 59) +NONE
+    2..127 fg=Rgb(201, 189, 208) bg=Rgb(35, 35, 59) +NONE
+    127..148 fg=Rgb(255, 240, 216) bg=Rgb(35, 35, 59) +NONE
+    148..150 fg=Rgb(255, 240, 216) bg=Rgb(20, 20, 38) +NONE
+06|                                                                                                                                                      |
+    0..1 fg=Rgb(255, 240, 216) bg=Rgb(20, 20, 38) +NONE
+    1..148 fg=Rgb(255, 240, 216) bg=Rgb(35, 35, 59) +NONE
+    148..150 fg=Rgb(255, 240, 216) bg=Rgb(20, 20, 38) +NONE
+07|  ┌────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐  |
+    0..1 fg=Rgb(255, 240, 216) bg=Rgb(20, 20, 38) +NONE
+    1..2 fg=Rgb(255, 240, 216) bg=Rgb(35, 35, 59) +NONE
+    2..148 fg=Rgb(255, 191, 105) bg=Rgb(48, 39, 64) +NONE
+    148..150 fg=Rgb(255, 240, 216) bg=Rgb(20, 20, 38) +NONE
+08|  │ HOLD   Bash                                                                                                                                    │  |
+    0..1 fg=Rgb(255, 240, 216) bg=Rgb(20, 20, 38) +NONE
+    1..2 fg=Rgb(255, 240, 216) bg=Rgb(35, 35, 59) +NONE
+    2..3 fg=Rgb(255, 191, 105) bg=Rgb(48, 39, 64) +NONE
+    3..9 fg=Rgb(255, 191, 105) bg=Rgb(48, 39, 64) +BOLD
+    9..11 fg=Rgb(255, 240, 216) bg=Rgb(48, 39, 64) +NONE
+    11..15 fg=Rgb(201, 189, 208) bg=Rgb(48, 39, 64) +NONE
+    15..147 fg=Rgb(255, 240, 216) bg=Rgb(48, 39, 64) +NONE
+    147..148 fg=Rgb(255, 191, 105) bg=Rgb(48, 39, 64) +NONE
+    148..150 fg=Rgb(255, 240, 216) bg=Rgb(20, 20, 38) +NONE
+09|  │ git push --force origin main                                                                                                                   │  |
+    0..1 fg=Rgb(255, 240, 216) bg=Rgb(20, 20, 38) +NONE
+    1..2 fg=Rgb(255, 240, 216) bg=Rgb(35, 35, 59) +NONE
+    2..3 fg=Rgb(255, 191, 105) bg=Rgb(48, 39, 64) +NONE
+    3..32 fg=Rgb(255, 240, 216) bg=Rgb(48, 39, 64) +BOLD
+    32..147 fg=Rgb(255, 240, 216) bg=Rgb(48, 39, 64) +NONE
+    147..148 fg=Rgb(255, 191, 105) bg=Rgb(48, 39, 64) +NONE
+    148..150 fg=Rgb(255, 240, 216) bg=Rgb(20, 20, 38) +NONE
+10|  │                                                                                                                                                │  |
+    0..1 fg=Rgb(255, 240, 216) bg=Rgb(20, 20, 38) +NONE
+    1..2 fg=Rgb(255, 240, 216) bg=Rgb(35, 35, 59) +NONE
+    2..3 fg=Rgb(255, 191, 105) bg=Rgb(48, 39, 64) +NONE
+    3..147 fg=Rgb(255, 240, 216) bg=Rgb(48, 39, 64) +NONE
+    147..148 fg=Rgb(255, 191, 105) bg=Rgb(48, 39, 64) +NONE
+    148..150 fg=Rgb(255, 240, 216) bg=Rgb(20, 20, 38) +NONE
+11|  │ Rule       HEDGE-SHELL-003                                                                                                                     │  |
+    0..1 fg=Rgb(255, 240, 216) bg=Rgb(20, 20, 38) +NONE
+    1..2 fg=Rgb(255, 240, 216) bg=Rgb(35, 35, 59) +NONE
+    2..3 fg=Rgb(255, 191, 105) bg=Rgb(48, 39, 64) +NONE
+    3..15 fg=Rgb(201, 189, 208) bg=Rgb(48, 39, 64) +NONE
+    15..147 fg=Rgb(255, 240, 216) bg=Rgb(48, 39, 64) +NONE
+    147..148 fg=Rgb(255, 191, 105) bg=Rgb(48, 39, 64) +NONE
+    148..150 fg=Rgb(255, 240, 216) bg=Rgb(20, 20, 38) +NONE
+12|  │ Session    bbbb2222 · claude-sonnet-4-5 · asked 00-00 00:00                                                                                    │  |
+    0..1 fg=Rgb(255, 240, 216) bg=Rgb(20, 20, 38) +NONE
+    1..2 fg=Rgb(255, 240, 216) bg=Rgb(35, 35, 59) +NONE
+    2..3 fg=Rgb(255, 191, 105) bg=Rgb(48, 39, 64) +NONE
+    3..15 fg=Rgb(201, 189, 208) bg=Rgb(48, 39, 64) +NONE
+    15..147 fg=Rgb(255, 240, 216) bg=Rgb(48, 39, 64) +NONE
+    147..148 fg=Rgb(255, 191, 105) bg=Rgb(48, 39, 64) +NONE
+    148..150 fg=Rgb(255, 240, 216) bg=Rgb(20, 20, 38) +NONE
+13|  │ Expires    00:00:00 (in 4:12) · asked in the agent session · or reply `approve apr-1` there                                                    │  |
+    0..1 fg=Rgb(255, 240, 216) bg=Rgb(20, 20, 38) +NONE
+    1..2 fg=Rgb(255, 240, 216) bg=Rgb(35, 35, 59) +NONE
+    2..3 fg=Rgb(255, 191, 105) bg=Rgb(48, 39, 64) +NONE
+    3..15 fg=Rgb(201, 189, 208) bg=Rgb(48, 39, 64) +NONE
+    15..147 fg=Rgb(255, 240, 216) bg=Rgb(48, 39, 64) +NONE
+    147..148 fg=Rgb(255, 191, 105) bg=Rgb(48, 39, 64) +NONE
+    148..150 fg=Rgb(255, 240, 216) bg=Rgb(20, 20, 38) +NONE
+14|  │ Reason     force push rewrites remote history                                                                                                  │  |
+    0..1 fg=Rgb(255, 240, 216) bg=Rgb(20, 20, 38) +NONE
+    1..2 fg=Rgb(255, 240, 216) bg=Rgb(35, 35, 59) +NONE
+    2..3 fg=Rgb(255, 191, 105) bg=Rgb(48, 39, 64) +NONE
+    3..15 fg=Rgb(201, 189, 208) bg=Rgb(48, 39, 64) +NONE
+    15..147 fg=Rgb(255, 240, 216) bg=Rgb(48, 39, 64) +NONE
+    147..148 fg=Rgb(255, 191, 105) bg=Rgb(48, 39, 64) +NONE
+    148..150 fg=Rgb(255, 240, 216) bg=Rgb(20, 20, 38) +NONE
+15|  │ Approval   apr-1 · hedge approve apr-1 · hedge deny apr-1                                                                                      │  |
+    0..1 fg=Rgb(255, 240, 216) bg=Rgb(20, 20, 38) +NONE
+    1..2 fg=Rgb(255, 240, 216) bg=Rgb(35, 35, 59) +NONE
+    2..3 fg=Rgb(255, 191, 105) bg=Rgb(48, 39, 64) +NONE
+    3..15 fg=Rgb(201, 189, 208) bg=Rgb(48, 39, 64) +NONE
+    15..23 fg=Rgb(255, 240, 216) bg=Rgb(48, 39, 64) +NONE
+    23..42 fg=Rgb(167, 139, 250) bg=Rgb(48, 39, 64) +NONE
+    42..45 fg=Rgb(145, 132, 159) bg=Rgb(48, 39, 64) +NONE
+    45..61 fg=Rgb(167, 139, 250) bg=Rgb(48, 39, 64) +NONE
+    61..147 fg=Rgb(255, 240, 216) bg=Rgb(48, 39, 64) +NONE
+    147..148 fg=Rgb(255, 191, 105) bg=Rgb(48, 39, 64) +NONE
+    148..150 fg=Rgb(255, 240, 216) bg=Rgb(20, 20, 38) +NONE
+16|  │                                                                                                                                                │  |
+    0..1 fg=Rgb(255, 240, 216) bg=Rgb(20, 20, 38) +NONE
+    1..2 fg=Rgb(255, 240, 216) bg=Rgb(35, 35, 59) +NONE
+    2..3 fg=Rgb(255, 191, 105) bg=Rgb(48, 39, 64) +NONE
+    3..147 fg=Rgb(255, 240, 216) bg=Rgb(48, 39, 64) +NONE
+    147..148 fg=Rgb(255, 191, 105) bg=Rgb(48, 39, 64) +NONE
+    148..150 fg=Rgb(255, 240, 216) bg=Rgb(20, 20, 38) +NONE
+17|  │ [a] APPROVE                                                                                                                           [d] DENY │  |
+    0..1 fg=Rgb(255, 240, 216) bg=Rgb(20, 20, 38) +NONE
+    1..2 fg=Rgb(255, 240, 216) bg=Rgb(35, 35, 59) +NONE
+    2..3 fg=Rgb(255, 191, 105) bg=Rgb(48, 39, 64) +NONE
+    3..4 fg=Rgb(255, 240, 216) bg=Rgb(48, 39, 64) +NONE
+    4..15 fg=Rgb(110, 231, 160) bg=Rgb(48, 39, 64) +BOLD
+    15..138 fg=Rgb(255, 240, 216) bg=Rgb(48, 39, 64) +NONE
+    138..146 fg=Rgb(248, 113, 113) bg=Rgb(48, 39, 64) +BOLD
+    146..147 fg=Rgb(255, 240, 216) bg=Rgb(48, 39, 64) +NONE
+    147..148 fg=Rgb(255, 191, 105) bg=Rgb(48, 39, 64) +NONE
+    148..150 fg=Rgb(255, 240, 216) bg=Rgb(20, 20, 38) +NONE
+18|  └────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘  |
+    0..1 fg=Rgb(255, 240, 216) bg=Rgb(20, 20, 38) +NONE
+    1..2 fg=Rgb(255, 240, 216) bg=Rgb(35, 35, 59) +NONE
+    2..148 fg=Rgb(255, 191, 105) bg=Rgb(48, 39, 64) +NONE
+    148..150 fg=Rgb(255, 240, 216) bg=Rgb(20, 20, 38) +NONE
+19|   ╱╱ ANSWERED                                                                                                                                        |
+    0..1 fg=Rgb(255, 240, 216) bg=Rgb(20, 20, 38) +NONE
+    1..2 fg=Rgb(255, 240, 216) bg=Rgb(35, 35, 59) +NONE
+    2..14 fg=Rgb(255, 79, 163) bg=Rgb(35, 35, 59) +BOLD
+    14..148 fg=Rgb(255, 240, 216) bg=Rgb(35, 35, 59) +NONE
+    148..150 fg=Rgb(255, 240, 216) bg=Rgb(20, 20, 38) +NONE
+20|   12-12 1…  EXPIRED   Bash                                          expired before anyone answered · HEDGE-SHELL-004 · session bbbb2222              |
+    0..1 fg=Rgb(255, 240, 216) bg=Rgb(20, 20, 38) +NONE
+    1..2 fg=Rgb(255, 240, 216) bg=Rgb(35, 35, 59) +NONE
+    2..13 fg=Rgb(145, 132, 159) bg=Rgb(35, 35, 59) +NONE
+    13..23 fg=Rgb(248, 113, 113) bg=Rgb(35, 35, 59) +BOLD
+    23..37 fg=Rgb(201, 189, 208) bg=Rgb(35, 35, 59) +NONE
+    37..69 fg=Rgb(255, 240, 216) bg=Rgb(35, 35, 59) +NONE
+    69..136 fg=Rgb(201, 189, 208) bg=Rgb(35, 35, 59) +NONE
+    136..148 fg=Rgb(255, 240, 216) bg=Rgb(35, 35, 59) +NONE
+    148..150 fg=Rgb(255, 240, 216) bg=Rgb(20, 20, 38) +NONE
+21|   12-12 1…  REJECTED  Edit                                          via control api · no-billing · session bbbb2222                                  |
+    0..1 fg=Rgb(255, 240, 216) bg=Rgb(20, 20, 38) +NONE
+    1..2 fg=Rgb(255, 240, 216) bg=Rgb(35, 35, 59) +NONE
+    2..13 fg=Rgb(145, 132, 159) bg=Rgb(48, 39, 64) +NONE
+    13..23 fg=Rgb(248, 113, 113) bg=Rgb(48, 39, 64) +BOLD
+    23..37 fg=Rgb(201, 189, 208) bg=Rgb(48, 39, 64) +NONE
+    37..69 fg=Rgb(255, 240, 216) bg=Rgb(48, 39, 64) +NONE
+    69..116 fg=Rgb(201, 189, 208) bg=Rgb(48, 39, 64) +NONE
+    116..148 fg=Rgb(255, 240, 216) bg=Rgb(48, 39, 64) +NONE
+    148..150 fg=Rgb(255, 240, 216) bg=Rgb(20, 20, 38) +NONE
+22|   12-12 1…  APPROVED  Bash                                          via chat · HEDGE-SHELL-003 · session bbbb2222                                    |
+    0..1 fg=Rgb(255, 240, 216) bg=Rgb(20, 20, 38) +NONE
+    1..2 fg=Rgb(255, 240, 216) bg=Rgb(35, 35, 59) +NONE
+    2..13 fg=Rgb(145, 132, 159) bg=Rgb(35, 35, 59) +NONE
+    13..23 fg=Rgb(110, 231, 160) bg=Rgb(35, 35, 59) +BOLD
+    23..37 fg=Rgb(201, 189, 208) bg=Rgb(35, 35, 59) +NONE
+    37..69 fg=Rgb(255, 240, 216) bg=Rgb(35, 35, 59) +NONE
+    69..114 fg=Rgb(201, 189, 208) bg=Rgb(35, 35, 59) +NONE
+    114..148 fg=Rgb(255, 240, 216) bg=Rgb(35, 35, 59) +NONE
+    148..150 fg=Rgb(255, 240, 216) bg=Rgb(20, 20, 38) +NONE
+23|                                                                                                                                                      |
+    0..1 fg=Rgb(255, 240, 216) bg=Rgb(20, 20, 38) +NONE
+    1..148 fg=Rgb(255, 240, 216) bg=Rgb(35, 35, 59) +NONE
+    148..150 fg=Rgb(255, 240, 216) bg=Rgb(20, 20, 38) +NONE
+24|                                                                                                                                                      |
+    0..1 fg=Rgb(255, 240, 216) bg=Rgb(20, 20, 38) +NONE
+    1..148 fg=Rgb(255, 240, 216) bg=Rgb(35, 35, 59) +NONE
+    148..150 fg=Rgb(255, 240, 216) bg=Rgb(20, 20, 38) +NONE
+25|                                                                                                                                                      |
+    0..1 fg=Rgb(255, 240, 216) bg=Rgb(20, 20, 38) +NONE
+    1..148 fg=Rgb(255, 240, 216) bg=Rgb(35, 35, 59) +NONE
+    148..150 fg=Rgb(255, 240, 216) bg=Rgb(20, 20, 38) +NONE
+26|                                                                                                                                                      |
+    0..1 fg=Rgb(255, 240, 216) bg=Rgb(20, 20, 38) +NONE
+    1..148 fg=Rgb(255, 240, 216) bg=Rgb(35, 35, 59) +NONE
+    148..150 fg=Rgb(255, 240, 216) bg=Rgb(20, 20, 38) +NONE
+27|                                                                                                                                                      |
+    0..1 fg=Rgb(255, 240, 216) bg=Rgb(20, 20, 38) +NONE
+    1..148 fg=Rgb(255, 240, 216) bg=Rgb(35, 35, 59) +NONE
+    148..150 fg=Rgb(255, 240, 216) bg=Rgb(20, 20, 38) +NONE
+28|                                                                                                                                                      |
+    0..1 fg=Rgb(255, 240, 216) bg=Rgb(20, 20, 38) +NONE
+    1..148 fg=Rgb(255, 240, 216) bg=Rgb(35, 35, 59) +NONE
+    148..150 fg=Rgb(255, 240, 216) bg=Rgb(20, 20, 38) +NONE
+29|                                                                                                                                                      |
+    0..1 fg=Rgb(255, 240, 216) bg=Rgb(20, 20, 38) +NONE
+    1..148 fg=Rgb(255, 240, 216) bg=Rgb(35, 35, 59) +NONE
+    148..150 fg=Rgb(255, 240, 216) bg=Rgb(20, 20, 38) +NONE
+30|                                                                                                                                                      |
+    0..1 fg=Rgb(255, 240, 216) bg=Rgb(20, 20, 38) +NONE
+    1..148 fg=Rgb(255, 240, 216) bg=Rgb(35, 35, 59) +NONE
+    148..150 fg=Rgb(255, 240, 216) bg=Rgb(20, 20, 38) +NONE
+31|                                                                                                                                                      |
+    0..1 fg=Rgb(255, 240, 216) bg=Rgb(20, 20, 38) +NONE
+    1..148 fg=Rgb(255, 240, 216) bg=Rgb(35, 35, 59) +NONE
+    148..150 fg=Rgb(255, 240, 216) bg=Rgb(20, 20, 38) +NONE
+32|                                                                                                                                                      |
+    0..1 fg=Rgb(255, 240, 216) bg=Rgb(20, 20, 38) +NONE
+    1..148 fg=Rgb(255, 240, 216) bg=Rgb(35, 35, 59) +NONE
+    148..150 fg=Rgb(255, 240, 216) bg=Rgb(20, 20, 38) +NONE
+33|                                                                                                                                                      |
+    0..1 fg=Rgb(255, 240, 216) bg=Rgb(20, 20, 38) +NONE
+    1..148 fg=Rgb(255, 240, 216) bg=Rgb(35, 35, 59) +NONE
+    148..150 fg=Rgb(255, 240, 216) bg=Rgb(20, 20, 38) +NONE
+34|                                                                                                                                                      |
+    0..1 fg=Rgb(255, 240, 216) bg=Rgb(20, 20, 38) +NONE
+    1..148 fg=Rgb(255, 240, 216) bg=Rgb(35, 35, 59) +NONE
+    148..150 fg=Rgb(255, 240, 216) bg=Rgb(20, 20, 38) +NONE
+35|                                                                                                                                                      |
+    0..1 fg=Rgb(255, 240, 216) bg=Rgb(20, 20, 38) +NONE
+    1..148 fg=Rgb(255, 240, 216) bg=Rgb(35, 35, 59) +NONE
+    148..150 fg=Rgb(255, 240, 216) bg=Rgb(20, 20, 38) +NONE
+36|                                                                                                                                                      |
+    0..1 fg=Rgb(255, 240, 216) bg=Rgb(20, 20, 38) +NONE
+    1..148 fg=Rgb(255, 240, 216) bg=Rgb(35, 35, 59) +NONE
+    148..150 fg=Rgb(255, 240, 216) bg=Rgb(20, 20, 38) +NONE
+37|                                                                                                                                                      |
+    0..1 fg=Rgb(255, 240, 216) bg=Rgb(20, 20, 38) +NONE
+    1..148 fg=Rgb(255, 240, 216) bg=Rgb(35, 35, 59) +NONE
+    148..150 fg=Rgb(255, 240, 216) bg=Rgb(20, 20, 38) +NONE
+38|                                                                                                                                                      |
+    0..1 fg=Rgb(255, 240, 216) bg=Rgb(20, 20, 38) +NONE
+    1..148 fg=Rgb(255, 240, 216) bg=Rgb(35, 35, 59) +NONE
+    148..150 fg=Rgb(255, 240, 216) bg=Rgb(20, 20, 38) +NONE
+39|  Bash needs your approval: git push --force origin main                                                                                              |
+    0..1 fg=Rgb(255, 240, 216) bg=Rgb(20, 20, 38) +NONE
+    1..149 fg=Rgb(255, 191, 105) bg=Rgb(20, 20, 38) +BOLD
+    149..150 fg=Rgb(255, 240, 216) bg=Rgb(20, 20, 38) +NONE

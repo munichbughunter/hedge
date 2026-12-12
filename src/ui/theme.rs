@@ -236,9 +236,24 @@ impl Theme {
         }
     }
 
-    /// Ein Befehl, den man tippen kann.
+    /// Ein Befehl, den man tippen kann: in Signature violett, in Doering
+    /// Night in der Tinte.
     pub fn command(&self) -> Style {
-        self.tone(Tone::Accent)
+        self.tone(if self.is_signature() {
+            Tone::Accent
+        } else {
+            Tone::Ink
+        })
+    }
+
+    /// Ein Ton, den das Modell geliefert hat. Dort steht `Accent` für
+    /// „maskiert“ – was das Theme selbst einfärbt.
+    pub fn verdict(&self, tone: Tone) -> Tone {
+        if tone == Tone::Accent {
+            self.masked()
+        } else {
+            tone
+        }
     }
 
     /// Gefüllte Fläche in einer Statusfarbe, z. B. `HOLD`.

@@ -121,13 +121,9 @@ mod tests {
 
     #[test]
     fn the_wordmark_is_a_rectangle_of_block_characters() {
-        for row in 0..5 {
-            assert_eq!(
-                WORDMARK[row].chars().count(),
-                WORDMARK_WIDTH as usize,
-                "row {row}"
-            );
-            assert!(WORDMARK[row].chars().all(|c| c == '█' || c == ' '));
+        for (row, line) in WORDMARK.iter().enumerate() {
+            assert_eq!(line.chars().count(), WORDMARK_WIDTH as usize, "row {row}");
+            assert!(line.chars().all(|c| c == '█' || c == ' '));
             assert!(wordmark_row(row, false).is_ascii());
         }
         assert_eq!(heading("SYSTEM STATUS", true), "╱╱ SYSTEM STATUS");
