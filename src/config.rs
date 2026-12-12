@@ -38,6 +38,8 @@ pub struct Config {
     pub control: Control,
     pub telemetry: Telemetry,
     pub presidio: Presidio,
+    /// Erscheinungsbild von CLI und TUI: Theme, Farben, Branding, Dichte.
+    pub ui: crate::ui::UiConfig,
 }
 
 impl Default for Config {
@@ -70,6 +72,7 @@ impl Default for Config {
             control: Control::default(),
             telemetry: Telemetry::default(),
             presidio: Presidio::default(),
+            ui: crate::ui::UiConfig::default(),
         }
     }
 }
@@ -1262,6 +1265,17 @@ url = "https://api.openai.com"
 #                                # block: nichts geht hinaus, was Presidio nicht
 #                                # prüfen konnte (wirkt, sobald enforce = true
 #                                # und mode nicht observe ist)
+
+# Erscheinungsbild von `hedge watch` und der Kommandozeile. Ohne diesen
+# Abschnitt sieht Hedge aus wie immer (Theme „Doering Night“).
+# Vorrang: --theme/--color vor HEDGE_THEME/HEDGE_COLOR vor diesen Werten.
+# NO_COLOR schaltet Farben immer ab. Der Proxy liest [ui] nicht; die
+# Kommandozeile bei jedem Aufruf, `hedge watch` beim Start (neu starten).
+[ui]
+# theme = "doering-night"   # oder "signature"
+# color = "auto"            # auto | truecolor | ansi256 | ansi16 | never
+# branding = true           # false: ohne Wortmarke und Slogans
+# density = "comfortable"   # oder "compact"
 
 # Central-Mode: bekannte Clients. Anlegen mit: hedge client add <name>
 # [[clients]]

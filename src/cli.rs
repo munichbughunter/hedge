@@ -12,9 +12,9 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::Duration;
 
+use crate::ui::{self, ColorMode, Paint, ThemeId};
 use chrono::{DateTime, Utc};
 use clap::{Args, Parser, Subcommand};
-use colored::Colorize;
 use serde_json::Value;
 use tracing_subscriber::EnvFilter;
 
@@ -43,6 +43,16 @@ pub struct Cli {
     /// Path to hedge.toml (default: ~/.hedge/hedge.toml)
     #[arg(short, long, global = true, env = "HEDGE_CONFIG")]
     pub config: Option<PathBuf>,
+
+    /// Look of the CLI and `hedge watch`: doering-night (default) or signature
+    /// [env: HEDGE_THEME, config: ui.theme]
+    #[arg(long, global = true, value_name = "THEME")]
+    pub theme: Option<ThemeId>,
+
+    /// Colors: auto, truecolor, ansi256, ansi16 or never; NO_COLOR always wins
+    /// [env: HEDGE_COLOR, config: ui.color]
+    #[arg(long, global = true, value_name = "MODE")]
+    pub color: Option<ColorMode>,
 
     #[command(subcommand)]
     pub command: Option<Command>,
@@ -394,6 +404,19 @@ pub enum AdminCommand {
 /// Führt das Kommando aus und liefert den Exit-Code.
 pub async fn run(cli: Cli) -> Result<i32> {
     let config_path = config::resolve_config_path(cli.config.as_deref());
+    // Das Erscheinungsbild gilt für den ganzen Aufruf: Kommandozeile vor
+    // Umgebung vor `[ui]` in der Config. Es ändert nie, was ein Kommando tut.
+    let over = ui::Overrides {
+        cli_theme: cli.theme,
+        cli_color: cli.color,
+        ..ui::Overrides::default()
+    }
+    .with_env();
+    ui::install(ui::Ui::resolve(
+        &over,
+        ui::UiConfig::peek(&config_path),
+        &ui::Env::read(),
+    )?);
     match cli.command.unwrap_or(Command::Run) {
         Command::Run => cmd_run(&config_path).await,
         Command::On => service::cmd_on(&config_path).await,
@@ -694,7 +717,7 @@ fn print_banner(
     let upstreams = cfg
         .upstreams
         .iter()
-        .map(|u| format!("{} → {}", u.name.bold(), u.url))
+        .map(|u| format!("{} → {}", u.name.strong(), u.url))
         .collect::<Vec<_>>()
         .join("\n              ");
     let witness = match state.witness() {
@@ -706,25 +729,25 @@ fn print_banner(
                 w.key_id()
             )
         }
-        None => "disabled".yellow().to_string(),
+        None => "disabled".warn().to_string(),
     };
     println!();
     println!(
         "  {} {}   mode: {}",
-        "hedge".bold(),
+        "hedge".strong(),
         env!("CARGO_PKG_VERSION"),
         mode_colored(cfg.mode)
     );
     println!(
         "  config      {}  {}",
         config_path.display(),
-        "(reloads on change)".dimmed()
+        "(reloads on change)".quiet()
     );
     println!("  listening   http://{addr}");
     if let Some(c) = control {
         println!(
             "  control     http://{c}  {}",
-            "(status, approvals, witness – not on the proxy port)".dimmed()
+            "(status, approvals, witness – not on the proxy port)".quiet()
         );
     }
     println!("  upstreams   {upstreams}");
@@ -737,7 +760,7 @@ fn print_banner(
             println!("  presidio    {line}");
         }
         if let Some(hint) = status["hint"].as_str() {
-            println!("              → {}", hint.cyan());
+            println!("              → {}", hint.command());
         }
     }
     if let Some(extra) = extras_line(cfg, state.has_control_token()) {
@@ -761,34 +784,34 @@ fn print_banner(
                 "  claude code {} settings.json points to {url}, not here",
                 fail()
             );
-            println!("              → {}", "hedge status".cyan());
+            println!("              → {}", "hedge status".command());
         }
         Ok(settings::Target::Direct) => {
             println!(
                 "  claude code {} goes past Hedge → {}",
-                "!".yellow(),
-                "hedge on".cyan()
+                "!".warn(),
+                "hedge on".command()
             );
             println!(
                 "  other agent {}",
-                format!("export ANTHROPIC_BASE_URL={expected}").cyan()
+                format!("export ANTHROPIC_BASE_URL={expected}").command()
             );
         }
         Err(e) => println!("  claude code {} {e}", fail()),
     }
-    println!("  watch       {}", "hedge watch".cyan());
+    println!("  watch       {}", "hedge watch".command());
     println!();
 }
 
 fn tools_line(cfg: &Config, policy: &ToolPolicy) -> String {
     let rules = policy.rule_count();
     if rules == 0 {
-        return "no rules".dimmed().to_string();
+        return "no rules".quiet().to_string();
     }
     if cfg.tools.enforce {
         format!(
             "{} {rules} rules, deny stops a call, hold {}",
-            "enforce".red(),
+            "enforce".bad(),
             if cfg.tools.approve_in_chat {
                 "asks you in the session (reply `approve <id>`)"
             } else {
@@ -798,8 +821,8 @@ fn tools_line(cfg: &Config, policy: &ToolPolicy) -> String {
     } else {
         format!(
             "{} {rules} rules, hits are flagged only {}",
-            "observe".blue(),
-            "(tools.enforce = true to stop them)".dimmed()
+            "observe".info(),
+            "(tools.enforce = true to stop them)".quiet()
         )
     }
 }
@@ -825,7 +848,7 @@ fn extras_line(cfg: &Config, control: bool) -> Option<String> {
     if !control {
         v.push(
             "no control token (hold rules reject; run `hedge init`)"
-                .yellow()
+                .warn()
                 .to_string(),
         );
     }
@@ -898,7 +921,7 @@ async fn cmd_init(
     if config_path.exists() && !force {
         println!(
             "  {} config        {} (exists, kept; --force overwrites)",
-            "·".dimmed(),
+            "·".quiet(),
             config_path.display()
         );
     } else {
@@ -927,7 +950,7 @@ async fn cmd_init(
         let vk = witness::load_verifying_key(&key_path)?;
         println!(
             "  {} signing key   {} (exists, key id {})",
-            "·".dimmed(),
+            "·".quiet(),
             key_path.display(),
             witness::key_id_of(&vk)
         );
@@ -949,7 +972,7 @@ async fn cmd_init(
     if token_path.exists() {
         println!(
             "  {} control token {} (exists)",
-            "·".dimmed(),
+            "·".quiet(),
             token_path.display()
         );
     } else {
@@ -979,7 +1002,7 @@ async fn cmd_init(
     if used_path != config_path {
         println!(
             "  {} agent url     taken from {} (--config / $HEDGE_CONFIG)",
-            "·".dimmed(),
+            "·".quiet(),
             used_path.display()
         );
     }
@@ -1018,7 +1041,7 @@ async fn cmd_init(
             Some(false) if login == AtLogin::Ask => {
                 println!(
                     "  {} claude code   not changed yet: it is pointed at Hedge once Hedge runs",
-                    "·".dimmed()
+                    "·".quiet()
                 );
                 Did::Declined
             }
@@ -1035,7 +1058,7 @@ async fn cmd_init(
             None => {
                 println!(
                     "  {} claude code   not changed: there is no terminal to ask whether Hedge should start at login",
-                    "·".dimmed()
+                    "·".quiet()
                 );
                 Did::Skipped
             }
@@ -1046,9 +1069,9 @@ async fn cmd_init(
         return Ok(1);
     }
     println!();
-    println!("  {}", "Next:".bold());
+    println!("  {}", "Next:".strong());
     let step = |n: usize, cmd: &str, what: &str| {
-        println!("    {n}. {}   {what}", pad(cmd, 34).cyan());
+        println!("    {n}. {}   {what}", pad(cmd, 34).command());
     };
     match did {
         Did::TurnedOn => {
@@ -1065,7 +1088,7 @@ async fn cmd_init(
             step(3, "hedge watch", "watch requests as they happen");
             println!(
                 "    Or let Hedge start by itself, now and at every login: {}",
-                "hedge on".cyan()
+                "hedge on".command()
             );
         }
         Did::Declined => {
@@ -1091,15 +1114,15 @@ async fn cmd_init(
             step(3, "hedge watch", "watch requests as they happen");
             println!(
                 "    Other agents, or no background process: {} and {}",
-                "hedge run".cyan(),
-                format!("export ANTHROPIC_BASE_URL={base_url}").cyan()
+                "hedge run".command(),
+                format!("export ANTHROPIC_BASE_URL={base_url}").command()
             );
         }
     }
     println!();
     println!(
         "  Optional: {} finds names and phone numbers too",
-        "hedge presidio enable".cyan()
+        "hedge presidio enable".command()
     );
     println!("            (needs Docker or Podman and about 1 GB of memory).");
     println!();
@@ -1148,14 +1171,14 @@ fn cmd_deploy_compose(
     let written = crate::deploy::write(dir, &opts, force)?;
 
     println!();
-    println!("  {} {}", ok(), dir.display().to_string().bold());
+    println!("  {} {}", ok(), dir.display().to_string().strong());
     let kept = |name: &str| written.iter().any(|w| !w.written && w.path.ends_with(name));
     let line = |name: &str, what: &str, was_kept: bool| {
         println!(
             "      {}  {what}{}",
             pad(name, 20),
             if was_kept {
-                "  (existed, kept)".yellow().to_string()
+                "  (existed, kept)".warn().to_string()
             } else {
                 String::new()
             }
@@ -1197,7 +1220,7 @@ fn cmd_deploy_compose(
         println!();
         println!(
             "  {} hedge/hedge.toml existed and was kept, so the clients were not added.",
-            "!".yellow().bold()
+            "!".warn().strong()
         );
         println!(
             "    Add them with: {}",
@@ -1205,26 +1228,26 @@ fn cmd_deploy_compose(
                 "hedge --config {} client add <name>",
                 dir.join("hedge/hedge.toml").display()
             )
-            .cyan()
+            .command()
         );
     } else if !tokens.is_empty() {
         println!();
         println!("  Client tokens (shown once, the config only holds their hashes):");
         for (name, token) in &tokens {
-            println!("    {}  {}", pad(name, 16).bold(), token.yellow());
+            println!("    {}  {}", pad(name, 16).strong(), token.warn());
         }
         println!(
             "    Each developer sets: {}",
-            format!("ANTHROPIC_CUSTOM_HEADERS=\"{CLIENT_TOKEN_HEADER}: <token>\"").cyan()
+            format!("ANTHROPIC_CUSTOM_HEADERS=\"{CLIENT_TOKEN_HEADER}: <token>\"").command()
         );
     }
 
     println!();
-    println!("  {}", "Next:".bold());
+    println!("  {}", "Next:".strong());
     let mut n = 0;
     let mut step = |what: String, note: &str| {
         n += 1;
-        println!("    {n}. {}   {note}", pad(&what, 32).cyan());
+        println!("    {n}. {}   {note}", pad(&what, 32).command());
     };
     step(format!("cd {}", dir.display()), "");
     step(
@@ -1299,20 +1322,20 @@ fn print_config_summary(cfg: &Config) {
     println!(
         "  mode        {}  {}",
         mode_colored(cfg.mode),
-        mode_help(cfg.mode).dimmed()
+        mode_help(cfg.mode).quiet()
     );
     let exposure = if cfg.is_loopback() {
-        "local only".dimmed().to_string()
+        "local only".quiet().to_string()
     } else if cfg.server.require_client {
         "network, client token required".to_string()
     } else {
         "network, NO client token required – anyone who can reach it can use it"
-            .yellow()
+            .warn()
             .to_string()
     };
     println!("  listen      {}  {exposure}", cfg.server.listen);
     for u in &cfg.upstreams {
-        println!("  upstream    {}  →  {}", pad(&u.name, 10).bold(), u.url);
+        println!("  upstream    {}  →  {}", pad(&u.name, 10).strong(), u.url);
     }
     println!("  detectors   {}", detector_list(cfg));
     if cfg.severity.is_empty() {
@@ -1328,7 +1351,7 @@ fn print_config_summary(cfg: &Config) {
     }
     let allow = cfg.allow.values.len() + cfg.allow.domains.len();
     if allow == 0 {
-        println!("  allow       {}", "nothing allowlisted".dimmed());
+        println!("  allow       {}", "nothing allowlisted".quiet());
     } else {
         println!(
             "  allow       {} value(s), {} domain(s)",
@@ -1349,7 +1372,7 @@ fn print_config_summary(cfg: &Config) {
         Err(e) => println!("  tools       {} {e}", fail()),
     }
     if cfg.models.allow.is_empty() && cfg.models.deny.is_empty() {
-        println!("  models      {}", "all allowed".dimmed());
+        println!("  models      {}", "all allowed".quiet());
     } else {
         println!(
             "  models      allow [{}]  deny [{}]",
@@ -1358,7 +1381,7 @@ fn print_config_summary(cfg: &Config) {
         );
     }
     if cfg.budget.daily_tokens == 0 && cfg.budget.session_tokens == 0 {
-        println!("  budget      {}", "unlimited".dimmed());
+        println!("  budget      {}", "unlimited".quiet());
     } else {
         println!(
             "  budget      {} tokens/day per client, {} per session (0 = unlimited)",
@@ -1414,10 +1437,10 @@ fn print_config_summary(cfg: &Config) {
                 0 => "one file, never rotated (witness.rotate_mb = 0)".to_owned(),
                 mb => format!("a new segment every {mb} MiB"),
             }
-            .dimmed()
+            .quiet()
         );
     } else {
-        println!("  witness     {}", "disabled".yellow());
+        println!("  witness     {}", "disabled".warn());
     }
     let token_state = if cfg.control_token_path().exists() {
         ok()
@@ -1443,7 +1466,7 @@ fn print_config_summary(cfg: &Config) {
                 format!("admins: {}", admins.join(", "))
             }
         )
-        .dimmed()
+        .quiet()
     );
     if cfg.telemetry.enabled {
         println!(
@@ -1451,7 +1474,7 @@ fn print_config_summary(cfg: &Config) {
             cfg.telemetry.endpoint, cfg.telemetry.service_name
         );
     } else {
-        println!("  telemetry   {}", "off".dimmed());
+        println!("  telemetry   {}", "off".quiet());
     }
     if cfg.presidio.enabled {
         let p = &cfg.presidio;
@@ -1463,7 +1486,7 @@ fn print_config_summary(cfg: &Config) {
             } else {
                 "external service"
             }
-            .dimmed()
+            .quiet()
         );
         println!(
             "              {} · looks for {} in {}",
@@ -1480,7 +1503,7 @@ fn print_config_summary(cfg: &Config) {
     } else {
         println!(
             "  presidio    {}",
-            "off (names and phone numbers: hedge presidio enable)".dimmed()
+            "off (names and phone numbers: hedge presidio enable)".quiet()
         );
     }
 }
@@ -1502,20 +1525,20 @@ fn cmd_rules(config_path: &Path, command: Option<RulesCommand>, patterns: bool) 
                 println!(
                     "  {}  {}  {}",
                     action_colored(r.action),
-                    pad(&r.id, 28).bold(),
+                    pad(&r.id, 28).strong(),
                     r.reason
                 );
                 if patterns {
-                    println!("          {} {}", "tool".dimmed(), r.tools());
+                    println!("          {} {}", "tool".quiet(), r.tools());
                 }
                 if let Some(p) = r.pattern().filter(|_| patterns) {
-                    println!("          {} {}", "match".dimmed(), p.dimmed());
+                    println!("          {} {}", "match".quiet(), p.quiet());
                 }
             }
             println!();
             println!(
                 "  Try one: {}",
-                "hedge rules test Bash 'git push --force origin main'".cyan()
+                "hedge rules test Bash 'git push --force origin main'".command()
             );
             println!();
             Ok(0)
@@ -1540,7 +1563,7 @@ fn cmd_rules(config_path: &Path, command: Option<RulesCommand>, patterns: bool) 
                     println!(
                         "  {}  {}  {}",
                         action_colored(m.action),
-                        m.rule_id.bold(),
+                        m.rule_id.strong(),
                         m.reason
                     );
                     println!("          → {effect}");
@@ -1554,9 +1577,9 @@ fn cmd_rules(config_path: &Path, command: Option<RulesCommand>, patterns: bool) 
 
 fn action_colored(a: ToolAction) -> String {
     match a {
-        ToolAction::Allow => pad("allow", 6).green().to_string(),
-        ToolAction::Deny => pad("deny", 6).red().to_string(),
-        ToolAction::Hold => pad("hold", 6).yellow().to_string(),
+        ToolAction::Allow => pad("allow", 6).good().to_string(),
+        ToolAction::Deny => pad("deny", 6).bad().to_string(),
+        ToolAction::Hold => pad("hold", 6).warn().to_string(),
     }
 }
 
@@ -1626,7 +1649,7 @@ fn print_verify_report(path: &Path, report: &VerifyReport, pinned: bool, anchore
             format!(
                 "  {}",
                 "(key taken from the bundle itself – compare this id with the one you trust)"
-                    .yellow()
+                    .warn()
             )
         };
         println!("  key id    {k}{note}");
@@ -1634,7 +1657,7 @@ fn print_verify_report(path: &Path, report: &VerifyReport, pinned: bool, anchore
     if let Some(from) = report.partial_from {
         println!(
             "  extract   starts at entry #{from} {}",
-            "(a slice of a longer chain)".dimmed()
+            "(a slice of a longer chain)".quiet()
         );
     }
     if let Some(head) = &report.head {
@@ -1645,18 +1668,18 @@ fn print_verify_report(path: &Path, report: &VerifyReport, pinned: bool, anchore
         println!(
             "  {} {}",
             ok(),
-            "chain intact: every entry hashed, linked and signed".green()
+            "chain intact: every entry hashed, linked and signed".good()
         );
         if anchored {
             println!(
                 "  {} {}",
                 ok(),
-                "anchor found: the chain was not truncated".green()
+                "anchor found: the chain was not truncated".good()
             );
         } else if report.entries > 0 {
             println!(
                 "  {} cutting off the newest entries cannot be seen from the file alone.",
-                "·".dimmed()
+                "·".quiet()
             );
             println!(
                 "    Keep `hedge head` somewhere else and check with `hedge verify --anchor <seq:hash>`."
@@ -1666,7 +1689,9 @@ fn print_verify_report(path: &Path, report: &VerifyReport, pinned: bool, anchore
         println!(
             "  {} {}",
             fail(),
-            format!("{} problem(s)", report.problems.len()).red().bold()
+            format!("{} problem(s)", report.problems.len())
+                .bad()
+                .strong()
         );
         for p in &report.problems {
             println!("      entry #{:<6} {}", p.seq, p.reason);
@@ -1727,7 +1752,7 @@ fn cmd_export(
     println!();
     println!(
         "  Anyone can check it: {}",
-        format!("hedge verify --bundle {}", output.display()).cyan()
+        format!("hedge verify --bundle {}", output.display()).command()
     );
     println!("  Give them the key id through another channel, so they know which key to trust.");
     println!();
@@ -1772,7 +1797,7 @@ async fn cmd_tail(
     if !path.exists() {
         println!(
             "  {} no witness yet at {} – turn Hedge on (`hedge on`) and send a request",
-            "·".dimmed(),
+            "·".quiet(),
             path.display()
         );
         if !follow {
@@ -1920,7 +1945,7 @@ fn print_entry(e: &Entry, view: &TailView) {
         println!("{}", serde_json::to_string(e).unwrap_or_default());
         return;
     }
-    let time = human_time(&e.ts).dimmed();
+    let time = human_time(&e.ts).quiet();
 
     if let Some(event) = &e.event {
         let detail = e.detail.as_deref().unwrap_or("");
@@ -1930,69 +1955,69 @@ fn print_entry(e: &Entry, view: &TailView) {
                 let id = detail.split_whitespace().next().unwrap_or("");
                 println!(
                     "{time}  {}  {}  {}",
-                    pad("HOLD", 7).yellow().bold(),
-                    "⏸ waiting for approval".yellow().bold(),
+                    pad("HOLD", 7).warn().strong(),
+                    "⏸ waiting for approval".warn().strong(),
                     detail
                 );
                 println!(
                     "          {} {}   {}",
-                    "│".dimmed(),
-                    format!("hedge approve {id}").green(),
-                    format!("hedge deny {id}").red()
+                    "│".quiet(),
+                    format!("hedge approve {id}").good(),
+                    format!("hedge deny {id}").bad()
                 );
             }
             "approval" => {
                 let mark = if detail.contains(" approved ") {
-                    "✓".green().to_string()
+                    "✓".good().to_string()
                 } else {
-                    "✗".red().to_string()
+                    "✗".bad().to_string()
                 };
-                println!("{time}  {}  {mark} {}", pad("·", 7).dimmed(), detail);
+                println!("{time}  {}  {mark} {}", pad("·", 7).quiet(), detail);
             }
             // Ab hier läuft der Verkehr ohne Namenserkennung (oder steht).
             "presidio_unavailable" => println!(
                 "{time}  {}  {}  {}",
-                pad("OUTAGE", 7).red().bold(),
-                "presidio unavailable".red().bold(),
+                pad("OUTAGE", 7).bad().strong(),
+                "presidio unavailable".bad().strong(),
                 detail
             ),
             "presidio_ready" => println!(
                 "{time}  {}  {} {}  {}",
-                pad("·", 7).dimmed(),
-                "✓".green(),
-                "presidio ready".bold(),
-                detail.dimmed()
+                pad("·", 7).quiet(),
+                "✓".good(),
+                "presidio ready".strong(),
+                detail.quiet()
             ),
             _ => {
                 let label = match event.as_str() {
-                    "config_reload_failed" => pad("CONFIG", 7).red().bold().to_string(),
-                    "recovered" => pad("WITNESS", 7).yellow().bold().to_string(),
+                    "config_reload_failed" => pad("CONFIG", 7).bad().strong().to_string(),
+                    "recovered" => pad("WITNESS", 7).warn().strong().to_string(),
                     // Ab hier lief Claude Code ohne Guard – oder wieder mit.
-                    "off" => pad("OFF", 7).yellow().bold().to_string(),
-                    "on" => pad("ON", 7).green().to_string(),
-                    _ => pad("·", 7).dimmed().to_string(),
+                    "off" => pad("OFF", 7).warn().strong().to_string(),
+                    "on" => pad("ON", 7).good().to_string(),
+                    _ => pad("·", 7).quiet().to_string(),
                 };
-                println!("{time}  {label}  {}  {}", event.bold(), detail.dimmed());
+                println!("{time}  {label}  {}  {}", event.strong(), detail.quiet());
             }
         }
         return;
     }
 
     let label = match severity_of(e) {
-        Level::Block => pad("BLOCK", 7).red().bold().to_string(),
-        Level::Stop => pad("STOP", 7).red().bold().to_string(),
-        Level::Hold => pad("HOLD", 7).yellow().bold().to_string(),
-        Level::Redact => pad("REDACT", 7).yellow().bold().to_string(),
-        Level::Seen => pad("SEEN", 7).yellow().to_string(),
-        Level::Flag => pad("FLAG", 7).yellow().to_string(),
-        Level::Known if e.action == "redact" => pad("redact", 7).dimmed().to_string(),
-        Level::Known => pad("seen", 7).dimmed().to_string(),
-        Level::Ok => pad("ok", 7).dimmed().to_string(),
+        Level::Block => pad("BLOCK", 7).bad().strong().to_string(),
+        Level::Stop => pad("STOP", 7).bad().strong().to_string(),
+        Level::Hold => pad("HOLD", 7).warn().strong().to_string(),
+        Level::Redact => pad("REDACT", 7).warn().strong().to_string(),
+        Level::Seen => pad("SEEN", 7).warn().to_string(),
+        Level::Flag => pad("FLAG", 7).warn().to_string(),
+        Level::Known if e.action == "redact" => pad("redact", 7).quiet().to_string(),
+        Level::Known => pad("seen", 7).quiet().to_string(),
+        Level::Ok => pad("ok", 7).quiet().to_string(),
     };
     let status = match e.status {
-        Some(s) if s < 400 => s.to_string().green().to_string(),
-        Some(s) => s.to_string().red().to_string(),
-        None => "---".red().to_string(),
+        Some(s) if s < 400 => s.to_string().good().to_string(),
+        Some(s) => s.to_string().bad().to_string(),
+        None => "---".bad().to_string(),
     };
     // Bei Modell-Anfragen ist das Modell interessant, sonst der Pfad.
     let what = match &e.model {
@@ -2022,26 +2047,26 @@ fn print_entry(e: &Entry, view: &TailView) {
     let tools_inline = if clean_tools.is_empty() || view.verbose {
         String::new()
     } else {
-        format!("  {} {}", "⚙".dimmed(), counted(&clean_tools).dimmed())
+        format!("  {} {}", "⚙".quiet(), counted(&clean_tools).quiet())
     };
 
     println!(
         "{time}  {label}  {}  {}  {}  {status}  {:>6}{tokens}{tools_inline}",
         pad(&e.upstream, 9),
         pad(&truncate(&what, 26), 26),
-        pad(&who, 8).dimmed(),
+        pad(&who, 8).quiet(),
         human_duration(e.duration_ms),
     );
 
-    let sub = |text: String| println!("          {} {text}", "│".dimmed());
+    let sub = |text: String| println!("          {} {text}", "│".quiet());
     if let Some(d) = &e.detail {
-        sub(format!("{} {d}", pad("why", 7).dimmed()));
+        sub(format!("{} {d}", pad("why", 7).quiet()));
     }
     for line in finding_lines(&e.findings, view.verbose) {
-        sub(format!("{} {line}", pad("prompt", 7).dimmed()));
+        sub(format!("{} {line}", pad("prompt", 7).quiet()));
     }
     for line in finding_lines(&e.response_findings, view.verbose) {
-        sub(format!("{} {line}", pad("answer", 7).dimmed()));
+        sub(format!("{} {line}", pad("answer", 7).quiet()));
     }
     for t in &e.tools {
         let hit = t.rule.is_some() && t.decision != "allow";
@@ -2051,65 +2076,65 @@ fn print_entry(e: &Entry, view: &TailView) {
         let verdict = match t.decision.as_str() {
             "deny" => format!(
                 "{} {}",
-                "✗ denied".red().bold(),
+                "✗ denied".bad().strong(),
                 t.rule.as_deref().unwrap_or("")
             ),
             "rejected" => format!(
                 "{} {}",
-                "✗ rejected by reviewer".red().bold(),
+                "✗ rejected by reviewer".bad().strong(),
                 t.rule.as_deref().unwrap_or("")
             ),
             "timeout" => format!(
                 "{} {}",
-                "✗ approval timed out".red().bold(),
+                "✗ approval timed out".bad().strong(),
                 t.rule.as_deref().unwrap_or("")
             ),
             "approved" => format!(
                 "{} {}",
-                "✓ approved".green(),
+                "✓ approved".good(),
                 t.rule.as_deref().unwrap_or("")
             ),
             "held" => {
                 let id = t.approval.as_deref().unwrap_or("<id>");
                 format!(
                     "{} {}  {} {}",
-                    "⏸ needs approval".yellow().bold(),
+                    "⏸ needs approval".warn().strong(),
                     t.rule.as_deref().unwrap_or(""),
-                    "→".dimmed(),
-                    format!("reply `approve {id}` in the session, or: hedge approve {id}").green()
+                    "→".quiet(),
+                    format!("reply `approve {id}` in the session, or: hedge approve {id}").good()
                 )
             }
             "flag" => format!(
                 "{} {}",
-                "⚑ would be stopped".yellow(),
+                "⚑ would be stopped".warn(),
                 t.rule.as_deref().unwrap_or("")
             ),
             _ => String::new(),
         };
         sub(format!(
             "{} {}  {}  {verdict}",
-            pad("tool", 7).dimmed(),
-            t.name.bold(),
+            pad("tool", 7).quiet(),
+            t.name.strong(),
             truncate(t.preview.as_deref().unwrap_or(""), 70),
         ));
     }
     for f in &e.flags {
         sub(format!(
             "{} {}  {}",
-            pad("flag", 7).dimmed(),
-            f.yellow(),
-            flag_help(f).dimmed()
+            pad("flag", 7).quiet(),
+            f.warn(),
+            flag_help(f).quiet()
         ));
     }
     if e.aborted && e.detail.is_none() {
-        sub(format!("{} stream ended early", pad("note", 7).dimmed()));
+        sub(format!("{} stream ended early", pad("note", 7).quiet()));
     }
     if view.verbose
         && let Some(c) = e.tokens_cached.filter(|c| *c > 0)
     {
         sub(format!(
             "{} {} tokens read from cache",
-            pad("cache", 7).dimmed(),
+            pad("cache", 7).quiet(),
             human_count(c)
         ));
     }
@@ -2121,12 +2146,12 @@ fn finding_lines(findings: &[FindingRecord], verbose: bool) -> Vec<String> {
     let label = |f: &FindingRecord| {
         let name = color_severity(&f.severity, describe_kind(&f.kind));
         let name = match &f.hint {
-            Some(h) => format!("{name} {}", h.bold()),
+            Some(h) => format!("{name} {}", h.strong()),
             None => name,
         };
         // Gemeldet, aber nicht maskiert: Presidio ohne `enforce`.
         if f.advisory {
-            format!("{name} {}", "(reported only)".dimmed())
+            format!("{name} {}", "(reported only)".quiet())
         } else {
             name
         }
@@ -2138,9 +2163,9 @@ fn finding_lines(findings: &[FindingRecord], verbose: bool) -> Vec<String> {
                 format!(
                     "{}  {}{}",
                     label(f),
-                    f.path.dimmed(),
+                    f.path.quiet(),
                     if f.repeat {
-                        "  (seen before in this session)".dimmed().to_string()
+                        "  (seen before in this session)".quiet().to_string()
                     } else {
                         String::new()
                     }
@@ -2175,8 +2200,8 @@ fn finding_lines(findings: &[FindingRecord], verbose: bool) -> Vec<String> {
                     String::new()
                 },
                 label(f),
-                f.path.dimmed(),
-                more.dimmed()
+                f.path.quiet(),
+                more.quiet()
             )
         })
         .collect();
@@ -2184,7 +2209,7 @@ fn finding_lines(findings: &[FindingRecord], verbose: bool) -> Vec<String> {
     if known > 0 {
         lines.push(
             format!("{known} seen before in this session (history resent with every request)")
-                .dimmed()
+                .quiet()
                 .to_string(),
         );
     }
@@ -2341,7 +2366,7 @@ async fn cmd_sessions(
             "tools",
             "models"
         )
-        .dimmed()
+        .quiet()
     );
     for r in rows.iter().take(30) {
         let dur = match (parse_ts(&r.first), parse_ts(&r.last)) {
@@ -2349,36 +2374,36 @@ async fn cmd_sessions(
             _ => "-".into(),
         };
         let mark = match r.worst {
-            Some(Level::Block) | Some(Level::Stop) => "●".red().to_string(),
+            Some(Level::Block) | Some(Level::Stop) => "●".bad().to_string(),
             Some(Level::Hold) | Some(Level::Redact) | Some(Level::Seen) | Some(Level::Flag) => {
-                "●".yellow().to_string()
+                "●".warn().to_string()
             }
-            _ => "●".green().to_string(),
+            _ => "●".good().to_string(),
         };
         let tools = if r.stopped > 0 {
             format!("{} ({} stopped)", r.tools, r.stopped)
-                .red()
+                .bad()
                 .to_string()
         } else {
             r.tools.to_string()
         };
         println!(
             "{mark} {}  {}  {}  {:>5}  {:>12}  {:>8}  {:>6}  {}",
-            pad(&r.session, 8).bold(),
+            pad(&r.session, 8).strong(),
             human_ts(&r.last),
             pad(&dur, 8),
             r.requests,
             format!("{}→{}", human_count(r.tokens_in), human_count(r.tokens_out)),
             r.findings,
             tools,
-            truncate(&r.models.join(", "), 40).dimmed()
+            truncate(&r.models.join(", "), 40).quiet()
         );
     }
     println!();
     println!(
         "  Look into one: {}   Export as evidence: {}",
-        "hedge tail --session <id> -v".cyan(),
-        "hedge export --session <id> -o run.json".cyan()
+        "hedge tail --session <id> -v".command(),
+        "hedge export --session <id> -o run.json".command()
     );
     println!();
     Ok(0)
@@ -2411,12 +2436,12 @@ async fn cmd_report(
     println!();
     println!(
         "  {}  {}",
-        "hedge report".bold(),
+        "hedge report".strong(),
         match &since {
             Some(s) => format!("last {s}"),
             None => "all time".into(),
         }
-        .dimmed()
+        .quiet()
     );
     println!("  witness   {source}");
     if let (Some(f), Some(l)) = (&summary.first_ts, &summary.last_ts) {
@@ -2430,22 +2455,22 @@ async fn cmd_report(
     println!(
         "  forwarded {:>7}   {}",
         summary.forwarded,
-        "clean, untouched".dimmed()
+        "clean, untouched".quiet()
     );
     println!(
         "  observed  {:>7}   {}",
         summary.observed,
-        "findings seen, forwarded unchanged (observe mode)".dimmed()
+        "findings seen, forwarded unchanged (observe mode)".quiet()
     );
     println!(
         "  redacted  {:>7}   {}",
         summary.redacted,
-        "findings masked before forwarding".dimmed()
+        "findings masked before forwarding".quiet()
     );
     println!(
         "  blocked   {:>7}   {}",
         summary.blocked,
-        "rejected, never reached the upstream".dimmed()
+        "rejected, never reached the upstream".quiet()
     );
     if summary.total > 0 {
         println!(
@@ -2465,14 +2490,14 @@ async fn cmd_report(
     }
 
     section("findings in prompts, by kind", &summary.by_kind, |k| {
-        format!("{}  {}", pad(describe_kind(k), 24), k.dimmed())
+        format!("{}  {}", pad(describe_kind(k), 24), k.quiet())
     });
     if summary.repeated > 0 {
         println!(
             "    {:>6}  {}",
             summary.repeated,
             "more times the same findings came again with the resent conversation history (not counted above)"
-                .dimmed()
+                .quiet()
         );
     }
     section("which values (masked)", &summary.by_value, str::to_owned);
@@ -2485,11 +2510,11 @@ async fn cmd_report(
         println!(
             "    {}",
             "Your own address or company domain? Then it is not a finding – add to hedge.toml:"
-                .dimmed()
+                .quiet()
         );
         println!(
             "    {}",
-            "[allow]  values = [\"you@example.com\"]  or  domains = [\"example.com\"]".cyan()
+            "[allow]  values = [\"you@example.com\"]  or  domains = [\"example.com\"]".command()
         );
     }
     section(
@@ -2500,13 +2525,13 @@ async fn cmd_report(
     section(
         "findings in model answers",
         &summary.by_response_kind,
-        |k| format!("{}  {}", pad(describe_kind(k), 24), k.dimmed()),
+        |k| format!("{}  {}", pad(describe_kind(k), 24), k.quiet()),
     );
     if summary.tool_calls > 0 {
         println!();
         println!(
             "  {}  {} total, {} stopped, {} asked for approval, {} approved, {} flagged",
-            "tool calls".bold(),
+            "tool calls".strong(),
             summary.tool_calls,
             summary.tools_stopped,
             summary.tools_held,
@@ -2519,7 +2544,7 @@ async fn cmd_report(
     }
     section("tool rules that fired", &summary.by_rule, str::to_owned);
     section("flags", &summary.by_flag, |f| {
-        format!("{}  {}", pad(f, 26), flag_help(f).dimmed())
+        format!("{}  {}", pad(f, 26), flag_help(f).quiet())
     });
     section("block reasons", &summary.by_block, str::to_owned);
     section("by client", &summary.by_client, str::to_owned);
@@ -2542,7 +2567,7 @@ fn section(title: &str, map: &BTreeMap<String, usize>, show: impl Fn(&str) -> St
         return;
     }
     println!();
-    println!("  {}", title.bold());
+    println!("  {}", title.strong());
     for (k, n) in sorted_desc(map).into_iter().take(10) {
         println!("    {n:>6}  {}", show(k));
     }
@@ -2954,7 +2979,7 @@ async fn cmd_status(config_path: &Path, remote: Remote, json: bool) -> Result<i3
         Ok(c) => c,
         // Die Diagnose steht schon da; ohne Token fehlen nur die Zähler.
         Err(e) if local.is_some() => {
-            println!("    {}", format!("no details: {e}").dimmed());
+            println!("    {}", format!("no details: {e}").quiet());
             println!();
             return Ok(code);
         }
@@ -2963,7 +2988,7 @@ async fn cmd_status(config_path: &Path, remote: Remote, json: bool) -> Result<i3
     let s = match control.call(reqwest::Method::GET, "/_hedge/status").await {
         Ok(s) => s,
         Err(e) if local.is_some() => {
-            println!("    {}", format!("no details: {e}").dimmed());
+            println!("    {}", format!("no details: {e}").quiet());
             println!();
             return Ok(code);
         }
@@ -2978,17 +3003,17 @@ async fn cmd_status(config_path: &Path, remote: Remote, json: bool) -> Result<i3
     println!();
     println!(
         "  {} {}   mode: {}   up {}",
-        "hedge".bold(),
+        "hedge".strong(),
         s["version"].as_str().unwrap_or("?"),
-        s["mode"].as_str().unwrap_or("?").bold(),
+        s["mode"].as_str().unwrap_or("?").strong(),
         human_duration(n(&s["uptime_secs"]) * 1000)
     );
     println!("  listening   {}", s["listen"].as_str().unwrap_or("?"));
     if let Some(c) = s["control_listen"].as_str() {
-        println!("  control     {c}  {}", "(own address)".dimmed());
+        println!("  control     {c}  {}", "(own address)".quiet());
     }
     if let Some(why) = s["not_ready"].as_str() {
-        println!("  ready       {} {}", fail(), why.red().bold());
+        println!("  ready       {} {}", fail(), why.bad().strong());
     }
     println!(
         "  requests    {} since start – {} blocked, {} redacted, {} findings",
@@ -3012,11 +3037,11 @@ async fn cmd_status(config_path: &Path, remote: Remote, json: bool) -> Result<i3
     if pending > 0 {
         println!(
             "  approvals   {} → {}",
-            format!("{pending} waiting").yellow().bold(),
-            "hedge approvals".cyan()
+            format!("{pending} waiting").warn().strong(),
+            "hedge approvals".command()
         );
     } else {
-        println!("  approvals   {}", "none waiting".dimmed());
+        println!("  approvals   {}", "none waiting".quiet());
     }
     if let Some(w) = s["witness"].as_object() {
         println!(
@@ -3036,7 +3061,7 @@ async fn cmd_status(config_path: &Path, remote: Remote, json: bool) -> Result<i3
                     "last write failed – requests pass without a record: {}",
                     w.get("last_error").and_then(Value::as_str).unwrap_or("?")
                 )
-                .red()
+                .bad()
             );
         }
         if let Some(bytes) = w.get("segment_bytes").and_then(Value::as_u64) {
@@ -3058,10 +3083,10 @@ async fn cmd_status(config_path: &Path, remote: Remote, json: bool) -> Result<i3
                     human_bytes(w.get("segments_bytes").and_then(Value::as_u64).unwrap_or(0))
                 ));
             }
-            println!("              {}", line.dimmed());
+            println!("              {}", line.quiet());
         }
     } else {
-        println!("  witness     {}", "disabled".yellow());
+        println!("  witness     {}", "disabled".warn());
     }
     match presidio::one_line(&s["presidio"]) {
         Some(line) => {
@@ -3069,10 +3094,10 @@ async fn cmd_status(config_path: &Path, remote: Remote, json: bool) -> Result<i3
             if s["presidio"]["state"] != "ready"
                 && let Some(hint) = s["presidio"]["hint"].as_str()
             {
-                println!("              → {}", hint.cyan());
+                println!("              → {}", hint.command());
             }
         }
-        None => println!("  presidio    {}", "off".dimmed()),
+        None => println!("  presidio    {}", "off".quiet()),
     }
     // Die Zeile "ready" oben nennt den Grund; hier steht, was er bedeutet.
     if s["not_ready"]
@@ -3082,8 +3107,8 @@ async fn cmd_status(config_path: &Path, remote: Remote, json: bool) -> Result<i3
         println!(
             "              {}",
             "requests that need presidio are rejected until it is back"
-                .red()
-                .bold()
+                .bad()
+                .strong()
         );
     }
     let daily = n(&s["budget"]["daily_tokens"]);
@@ -3136,20 +3161,20 @@ async fn cmd_approvals(config_path: &Path, remote: Remote, json: bool) -> Result
         let chat = a.kind == "chat";
         println!(
             "  {}  {}  {}  {}",
-            a.id.yellow().bold(),
-            a.tool.bold(),
+            a.id.warn().strong(),
+            a.tool.strong(),
             a.rule,
             if chat {
                 format!("asked in the session, expires in {left}")
             } else {
                 format!("the agent is waiting, auto-reject in {left}")
             }
-            .dimmed()
+            .quiet()
         );
         println!("          {}", a.preview);
         println!(
             "          {} {}   session {}   {}",
-            "why".dimmed(),
+            "why".quiet(),
             a.reason,
             match (&a.client, &a.session) {
                 (Some(c), Some(s)) => format!("{c}/{s}"),
@@ -3157,15 +3182,15 @@ async fn cmd_approvals(config_path: &Path, remote: Remote, json: bool) -> Result
                 (None, Some(s)) => s.clone(),
                 (None, None) => "-".into(),
             },
-            a.model.as_deref().unwrap_or("").dimmed()
+            a.model.as_deref().unwrap_or("").quiet()
         );
         println!(
             "          {}   {}{}",
-            format!("hedge approve {}", a.id).green(),
-            format!("hedge deny {}", a.id).red(),
+            format!("hedge approve {}", a.id).good(),
+            format!("hedge deny {}", a.id).bad(),
             if chat {
                 format!("   or reply `approve {}` in the session", a.id)
-                    .dimmed()
+                    .quiet()
                     .to_string()
             } else {
                 String::new()
@@ -3197,7 +3222,7 @@ async fn cmd_resolve(config_path: &Path, remote: Remote, id: &str, approve: bool
     } else {
         println!(
             "  {} rejected {tool} ({id}) – the model is told it was not executed",
-            "✗".red()
+            "✗".bad()
         );
     }
     Ok(0)
@@ -3350,7 +3375,7 @@ fn cmd_client(config_path: &Path, command: ClientCommand) -> Result<i32> {
             if cfg.clients.is_empty() {
                 println!(
                     "  no clients configured. Add one: {}",
-                    "hedge client add <name>".cyan()
+                    "hedge client add <name>".command()
                 );
             }
             let today = Utc::now().format("%Y-%m-%d").to_string();
@@ -3361,16 +3386,16 @@ fn cmd_client(config_path: &Path, command: ClientCommand) -> Result<i32> {
                 }
                 match &c.expires {
                     Some(day) if c.expired_on(&today) => {
-                        notes.push(format!("expired {day}").red().to_string())
+                        notes.push(format!("expired {day}").bad().to_string())
                     }
                     Some(day) => notes.push(format!("until {day}")),
                     None => {}
                 }
                 println!(
                     "  {}  {}…  {}",
-                    pad(&c.name, 20).bold(),
+                    pad(&c.name, 20).strong(),
                     &c.token_sha256[..12],
-                    notes.join(" · ").dimmed()
+                    notes.join(" · ").quiet()
                 );
             }
             println!(
@@ -3406,18 +3431,18 @@ fn cmd_client(config_path: &Path, command: ClientCommand) -> Result<i32> {
             println!("  Give {name} these two lines:");
             println!(
                 "    {}",
-                format!("export ANTHROPIC_BASE_URL=https://<hedge-host>/{first}").cyan()
+                format!("export ANTHROPIC_BASE_URL=https://<hedge-host>/{first}").command()
             );
             println!(
                 "    {}",
                 format!("export ANTHROPIC_CUSTOM_HEADERS=\"{CLIENT_TOKEN_HEADER}: {token}\"")
-                    .cyan()
+                    .command()
             );
             if !cfg.server.require_client {
                 println!();
                 println!(
                     "  {} server.require_client is false: requests without a token are still accepted.",
-                    "!".yellow().bold()
+                    "!".warn().strong()
                 );
             }
             println!();
@@ -3438,16 +3463,20 @@ fn cmd_admin(config_path: &Path, command: AdminCommand) -> Result<i32> {
             if cfg.admins.is_empty() {
                 println!(
                     "  no admins configured. Add one: {}",
-                    "hedge admin add <name>".cyan()
+                    "hedge admin add <name>".command()
                 );
                 println!(
                     "  {}",
                     "Without admins, only the local control token can approve – and approvals carry no name."
-                        .dimmed()
+                        .quiet()
                 );
             }
             for a in &cfg.admins {
-                println!("  {}  {}…", pad(&a.name, 20).bold(), &a.token_sha256[..12]);
+                println!(
+                    "  {}  {}…",
+                    pad(&a.name, 20).strong(),
+                    &a.token_sha256[..12]
+                );
             }
             println!();
             Ok(0)
@@ -3457,18 +3486,18 @@ fn cmd_admin(config_path: &Path, command: AdminCommand) -> Result<i32> {
             println!("  Give {name} these two lines:");
             println!(
                 "    {}",
-                "export HEDGE_URL=https://<hedge-admin-host>".cyan()
+                "export HEDGE_URL=https://<hedge-admin-host>".command()
             );
             println!(
                 "    {}",
-                format!("export HEDGE_CONTROL_TOKEN={token}").cyan()
+                format!("export HEDGE_CONTROL_TOKEN={token}").command()
             );
             println!(
                 "  Then {}, {}, {} and {} work from their machine,",
-                "hedge status".cyan(),
-                "hedge approvals".cyan(),
-                "hedge tail -f".cyan(),
-                "hedge watch".cyan()
+                "hedge status".command(),
+                "hedge approvals".command(),
+                "hedge tail -f".command(),
+                "hedge watch".command()
             );
             println!("  and every approval is recorded as “via control api ({name})”.");
             println!();
@@ -3534,14 +3563,14 @@ fn add_person(
             "  {} {} {} added to {}",
             ok(),
             who.word(),
-            name.bold(),
+            name.strong(),
             config_path.display()
         );
         println!("    A running hedge picks this up within seconds.");
     }
     println!();
     println!("  Token (shown once, hedge only stores its hash):");
-    println!("    {}", token.yellow());
+    println!("    {}", token.warn());
     println!();
     Ok(token)
 }
@@ -3564,7 +3593,7 @@ fn remove_person(config_path: &Path, cfg: &Config, who: Who, name: &str) -> Resu
         "  {} {} {} removed from {}",
         ok(),
         who.word(),
-        name.bold(),
+        name.strong(),
         config_path.display()
     );
     println!("    A running hedge rejects the token within seconds.");
@@ -3589,7 +3618,7 @@ fn rotate_person(
         println!(
             "  Replace token_sha256 of {} {} with ({} was not changed):",
             who.word(),
-            name.bold(),
+            name.strong(),
             config_path.display()
         );
         println!();
@@ -3612,14 +3641,14 @@ fn rotate_person(
             "  {} new token for {} {} in {}",
             ok(),
             who.word(),
-            name.bold(),
+            name.strong(),
             config_path.display()
         );
         println!("    The old token stops working within seconds.");
     }
     println!();
     println!("  Token (shown once, hedge only stores its hash):");
-    println!("    {}", token.yellow());
+    println!("    {}", token.warn());
     println!();
     Ok(0)
 }
@@ -3718,7 +3747,7 @@ async fn cmd_rotate(config_path: &Path, remote: Remote) -> Result<i32> {
             println!(
                 "  {} segment closed: {}",
                 ok(),
-                seg["file"].as_str().unwrap_or("?").bold()
+                seg["file"].as_str().unwrap_or("?").strong()
             );
             println!(
                 "    entries #{} to #{}, {}",
@@ -3735,7 +3764,7 @@ async fn cmd_rotate(config_path: &Path, remote: Remote) -> Result<i32> {
         }
         None => println!(
             "  {} nothing to rotate: the active segment is empty",
-            "·".dimmed()
+            "·".quiet()
         ),
     }
     println!();
@@ -3747,7 +3776,7 @@ async fn cmd_rotate(config_path: &Path, remote: Remote) -> Result<i32> {
 async fn cmd_doctor(config_path: &Path) -> Result<i32> {
     let mut problems = 0;
     println!();
-    println!("  {}", "hedge doctor".bold());
+    println!("  {}", "hedge doctor".strong());
     println!();
 
     // 1. Config
@@ -3790,7 +3819,7 @@ async fn cmd_doctor(config_path: &Path) -> Result<i32> {
         service::Running::Down => match tokio::net::TcpListener::bind(&cfg.server.listen).await {
             Ok(_) => println!(
                 "  {} port          {} is free – hedge is not running",
-                "·".dimmed(),
+                "·".quiet(),
                 cfg.server.listen
             ),
             Err(_) => {
@@ -3807,7 +3836,7 @@ async fn cmd_doctor(config_path: &Path) -> Result<i32> {
         },
     }
     if let Some(why) = &local.outdated {
-        println!("  {} version       {why}", "!".yellow());
+        println!("  {} version       {why}", "!".warn());
         println!("                   → hedge on   restarts Hedge with the new binary");
     }
     if !cfg.is_loopback() && !cfg.server.require_client {
@@ -3827,7 +3856,7 @@ async fn cmd_doctor(config_path: &Path) -> Result<i32> {
         match http.get(&u.url).send().await {
             Ok(r) if r.status().is_server_error() => println!(
                 "  {} upstream      {}  {}  reachable, but answers HTTP {} right now",
-                "!".yellow(),
+                "!".warn(),
                 pad(&u.name, 10),
                 u.url,
                 r.status().as_u16()
@@ -3894,7 +3923,7 @@ async fn cmd_doctor(config_path: &Path) -> Result<i32> {
                     {
                         println!(
                             "  {} witness       {} – not created yet (first request creates it)",
-                            "·".dimmed(),
+                            "·".quiet(),
                             path.display()
                         );
                     }
@@ -3913,7 +3942,7 @@ async fn cmd_doctor(config_path: &Path) -> Result<i32> {
     } else {
         println!(
             "  {} witness       disabled in config – requests are not being recorded",
-            "!".yellow()
+            "!".warn()
         );
     }
 
@@ -3939,7 +3968,7 @@ async fn cmd_doctor(config_path: &Path) -> Result<i32> {
             } else {
                 println!(
                     "  {} control token missing – `hedge status` and approvals are unavailable (run `hedge init`)",
-                    "!".yellow()
+                    "!".warn()
                 );
             }
             println!("  {} tools         {}", ok(), tools_line(&cfg, &policy));
@@ -3974,7 +4003,7 @@ async fn cmd_doctor(config_path: &Path) -> Result<i32> {
                     println!("                   → restart hedge so it picks up the control token");
                 }
             },
-            Err(e) => println!("  {} running       {e}", "!".yellow()),
+            Err(e) => println!("  {} running       {e}", "!".warn()),
         }
     }
 
@@ -4031,38 +4060,38 @@ async fn cmd_doctor(config_path: &Path) -> Result<i32> {
         {
             println!(
                 "  {} this shell    ANTHROPIC_BASE_URL={shell} – a claude started from this shell goes through Hedge",
-                "·".dimmed()
+                "·".quiet()
             );
         }
     } else {
         println!(
             "  {} agents        central gateway: {} client(s), {} admin(s) – agents point here from other machines",
-            "·".dimmed(),
+            "·".quiet(),
             cfg.clients.len(),
             cfg.admins.len()
         );
         if cfg.control_listen().is_none() {
             println!(
                 "  {} control API   shares the proxy port – keep /_hedge/* away from developers at the reverse proxy, or set control.listen",
-                "!".yellow()
+                "!".warn()
             );
         }
         if cfg.admins.is_empty() {
             println!(
                 "  {} admins        none – approvals from other machines need the shared control token and carry no name (hedge admin add <name>)",
-                "!".yellow()
+                "!".warn()
             );
         }
     }
 
     println!();
     if problems == 0 {
-        println!("  {} {}", ok(), "everything looks good".green());
+        println!("  {} {}", ok(), "everything looks good".good());
     } else {
         println!(
             "  {} {}",
             fail(),
-            format!("{problems} thing(s) to fix").red()
+            format!("{problems} thing(s) to fix").bad()
         );
     }
     println!();
@@ -4095,11 +4124,11 @@ pub(crate) fn load_or_hint(path: &Path) -> Result<Config> {
 }
 
 fn ok() -> String {
-    "✓".green().to_string()
+    "✓".good().to_string()
 }
 
 fn fail() -> String {
-    "✗".red().to_string()
+    "✗".bad().to_string()
 }
 
 fn pad(s: &str, width: usize) -> String {
@@ -4122,9 +4151,9 @@ pub(crate) fn truncate(s: &str, max: usize) -> String {
 
 fn mode_colored(mode: Mode) -> String {
     match mode {
-        Mode::Observe => "observe".blue().to_string(),
-        Mode::Redact => "redact".yellow().to_string(),
-        Mode::Block => "block".red().to_string(),
+        Mode::Observe => "observe".info().to_string(),
+        Mode::Redact => "redact".warn().to_string(),
+        Mode::Block => "block".bad().to_string(),
     }
 }
 
@@ -4148,7 +4177,7 @@ fn detector_list(cfg: &Config) -> String {
         v.push("presidio");
     }
     if v.is_empty() {
-        "none (!)".red().to_string()
+        "none (!)".bad().to_string()
     } else {
         v.join(", ")
     }
@@ -4156,8 +4185,8 @@ fn detector_list(cfg: &Config) -> String {
 
 fn color_severity(severity: &str, text: &str) -> String {
     match severity {
-        "high" => text.red().to_string(),
-        "medium" => text.yellow().to_string(),
+        "high" => text.bad().to_string(),
+        "medium" => text.warn().to_string(),
         _ => text.to_string(),
     }
 }
@@ -4440,7 +4469,6 @@ mod tests {
             hinted("email", "p…@a.org", true),
             hinted("email", "x…@b.org", true),
         ];
-        colored::control::set_override(false);
 
         let lines = finding_lines(&f, false);
 

@@ -2367,9 +2367,10 @@ mod tests {
     fn dump(buffer: &ratatui::buffer::Buffer) -> String {
         let area = buffer.area;
         let mask = |line: &str| -> String {
-            let stamps =
-                regex::Regex::new(r"\d{4}-\d\d-\d\d \d\d:\d\d:\d\d|\d\d-\d\d \d\d:\d\d|\d\d:\d\d:\d\d")
-                    .unwrap();
+            let stamps = regex::Regex::new(
+                r"\d{4}-\d\d-\d\d \d\d:\d\d:\d\d|\d\d-\d\d \d\d:\d\d|\d\d:\d\d:\d\d",
+            )
+            .unwrap();
             let hashes = regex::Regex::new(r"[0-9a-f]{12,}").unwrap();
             let line = stamps.replace_all(line, |c: &regex::Captures| {
                 c[0].chars()
@@ -2494,8 +2495,12 @@ mod tests {
             std::fs::write(&path, got).unwrap();
             return;
         }
-        let want = std::fs::read_to_string(&path)
-            .unwrap_or_else(|e| panic!("{}: {e} – run with HEDGE_UPDATE_SNAPSHOTS=1", path.display()));
+        let want = std::fs::read_to_string(&path).unwrap_or_else(|e| {
+            panic!(
+                "{}: {e} – run with HEDGE_UPDATE_SNAPSHOTS=1",
+                path.display()
+            )
+        });
         if want != got {
             let line = want
                 .lines()
@@ -2526,7 +2531,11 @@ mod tests {
             ("overview_waiting_ansi16", Depth::Ansi16),
             ("overview_waiting_mono", Depth::Mono),
         ] {
-            check_snapshot("doering-night", name, &frame_of(&app, &Theme::new(depth), w, h));
+            check_snapshot(
+                "doering-night",
+                name,
+                &frame_of(&app, &Theme::new(depth), w, h),
+            );
         }
     }
 

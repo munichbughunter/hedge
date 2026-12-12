@@ -12,7 +12,7 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::time::{Duration, SystemTime};
 
-use colored::Colorize;
+use crate::ui::Paint;
 use serde_json::Value;
 
 use super::settings::{self, Target};
@@ -792,8 +792,8 @@ impl Local {
 pub(crate) fn mark(level: Level) -> String {
     match level {
         Level::Ok => ok(),
-        Level::Off => "·".dimmed().to_string(),
-        Level::Hint => "!".yellow().to_string(),
+        Level::Off => "·".quiet().to_string(),
+        Level::Hint => "!".warn().to_string(),
         Level::Error => fail(),
     }
 }
@@ -801,8 +801,8 @@ pub(crate) fn mark(level: Level) -> String {
 /// Die Diagnose, wie `hedge status` sie zeigt.
 pub(crate) fn print_diagnosis(d: &Diagnosis) {
     let headline = match d.level {
-        Level::Error => d.headline.red().bold().to_string(),
-        Level::Ok => d.headline.bold().to_string(),
+        Level::Error => d.headline.bad().strong().to_string(),
+        Level::Ok => d.headline.strong().to_string(),
         _ => d.headline.clone(),
     };
     println!("  {} {headline}", mark(d.level));
@@ -815,8 +815,8 @@ pub(crate) fn print_diagnosis(d: &Diagnosis) {
     for (cmd, what) in &d.next {
         println!(
             "    → {}   {}",
-            super::pad(cmd, width).cyan(),
-            what.dimmed()
+            super::pad(cmd, width).command(),
+            what.quiet()
         );
     }
 }
@@ -1007,7 +1007,7 @@ pub(crate) async fn cmd_on(config_path: &Path) -> Result<i32> {
         println!(
             "      remove env.ANTHROPIC_BASE_URL from {}, then run {}",
             tilde(&settings_path),
-            "hedge on".cyan()
+            "hedge on".command()
         );
         println!();
         return Ok(1);
@@ -1032,9 +1032,9 @@ pub(crate) async fn cmd_on(config_path: &Path) -> Result<i32> {
             "  {} {}",
             ok(),
             if changed {
-                "Hedge is on.".bold()
+                "Hedge is on.".strong()
             } else {
-                "Hedge is already on.".bold()
+                "Hedge is already on.".strong()
             }
         );
         println!(
@@ -1048,11 +1048,11 @@ pub(crate) async fn cmd_on(config_path: &Path) -> Result<i32> {
         println!();
         println!(
             "  {} Hedge runs in a terminal. It stops when that terminal closes, and Claude Code then cannot connect.",
-            "!".yellow()
+            "!".warn()
         );
         println!(
             "    → stop it there (Ctrl-C), then run {} to keep it in the background and start it at login",
-            "hedge on".cyan()
+            "hedge on".command()
         );
         if changed {
             println!();
@@ -1082,9 +1082,9 @@ pub(crate) async fn cmd_on(config_path: &Path) -> Result<i32> {
         };
         println!();
         if changed {
-            println!("  {} {}", ok(), "Hedge is on.".bold());
+            println!("  {} {}", ok(), "Hedge is on.".strong());
         } else {
-            println!("  {} {}", ok(), "Hedge is already on.".bold());
+            println!("  {} {}", ok(), "Hedge is already on.".strong());
         }
         println!(
             "    running      {}  (starts at login, restarts after a crash)",
@@ -1099,8 +1099,8 @@ pub(crate) async fn cmd_on(config_path: &Path) -> Result<i32> {
         println!();
         println!(
             "  Watch: {}    Turn off: {}",
-            "hedge watch".cyan(),
-            "hedge off".cyan()
+            "hedge watch".command(),
+            "hedge off".command()
         );
         println!();
         return Ok(0);
@@ -1131,7 +1131,7 @@ pub(crate) async fn cmd_on(config_path: &Path) -> Result<i32> {
         println!(
             "    → stop that program, or change server.listen in {}, then run {}",
             tilde(config_path),
-            "hedge on".cyan()
+            "hedge on".command()
         );
         println!();
         return Ok(1);
@@ -1188,7 +1188,7 @@ pub(crate) async fn cmd_on(config_path: &Path) -> Result<i32> {
             }
         );
         match &started {
-            Err(detail) => println!("    {}", detail.dimmed()),
+            Err(detail) => println!("    {}", detail.quiet()),
             Ok(()) => {
                 let fresh = log_since(&spec.log, log_before);
                 let lines: Vec<&str> = fresh.lines().filter(|l| !l.trim().is_empty()).collect();
@@ -1200,22 +1200,22 @@ pub(crate) async fn cmd_on(config_path: &Path) -> Result<i32> {
                             cfg.proxy_url(),
                             START_TIMEOUT.as_secs()
                         )
-                        .dimmed()
+                        .quiet()
                     );
                 }
                 for line in &lines[lines.len().saturating_sub(6)..] {
-                    println!("    {} {}", "│".dimmed(), line);
+                    println!("    {} {}", "│".quiet(), line);
                 }
             }
         }
         println!(
             "    → {}   checks the config, keys and port",
-            "hedge doctor".cyan()
+            "hedge doctor".command()
         );
         if target.is_hedge() && !now_direct {
             println!(
                 "    → {}      work without Hedge until it is fixed",
-                "hedge off".cyan()
+                "hedge off".command()
             );
         }
         println!();
@@ -1233,7 +1233,7 @@ pub(crate) async fn cmd_on(config_path: &Path) -> Result<i32> {
             (None, true) => "Hedge is on, restarted.".to_owned(),
             (None, false) => "Hedge is on.".to_owned(),
         }
-        .bold()
+        .strong()
     );
     println!(
         "    running      {}  (starts at login, restarts after a crash)",
@@ -1248,8 +1248,8 @@ pub(crate) async fn cmd_on(config_path: &Path) -> Result<i32> {
     println!("  {RESTART_NOTE}");
     println!(
         "  Watch: {}    Turn off: {}",
-        "hedge watch".cyan(),
-        "hedge off".cyan()
+        "hedge watch".command(),
+        "hedge off".command()
     );
     println!();
     Ok(0)
@@ -1259,7 +1259,7 @@ fn print_witness_line(recorded: bool, line: &str) {
     if recorded {
         println!("    witness      {line}");
     } else {
-        println!("    witness      {} {}", "!".yellow(), line.yellow());
+        println!("    witness      {} {}", "!".warn(), line.warn());
     }
 }
 
@@ -1271,8 +1271,8 @@ fn cannot_run_in_background(why: &str) -> i32 {
     );
     println!(
         "    → run {} in a terminal and keep it open, then {} in a second one",
-        "hedge run".cyan(),
-        "hedge on".cyan()
+        "hedge run".command(),
+        "hedge on".command()
     );
     println!();
     1
@@ -1339,14 +1339,14 @@ pub(crate) async fn cmd_off(config_path: &Path) -> Result<i32> {
 
     println!();
     if let Some(e) = &stop_error {
-        println!("  {} Hedge could not be stopped: {}", fail(), e.red());
+        println!("  {} Hedge could not be stopped: {}", fail(), e.bad());
         if removed {
             println!(
                 "    Claude Code already talks to Anthropic directly (removed env.ANTHROPIC_BASE_URL from {}).",
                 tilde(&settings_path)
             );
         }
-        println!("    → {}   shows what is running", "hedge doctor".cyan());
+        println!("    → {}   shows what is running", "hedge doctor".command());
         println!();
         return Ok(1);
     }
@@ -1357,27 +1357,27 @@ pub(crate) async fn cmd_off(config_path: &Path) -> Result<i32> {
             Target::Foreign(url) => {
                 println!(
                     "  {} Hedge is off. Claude Code points to {url}, which is not Hedge, so Hedge left it alone.",
-                    "·".dimmed()
+                    "·".quiet()
                 );
             }
             _ => println!(
                 "  {} {} Claude Code talks to Anthropic directly.",
-                "·".dimmed(),
-                "Hedge is already off.".bold()
+                "·".quiet(),
+                "Hedge is already off.".strong()
             ),
         }
         if still_running {
             println!(
                 "    {} Hedge still runs in a terminal (`hedge run`); nothing uses it. Stop it there with Ctrl-C.",
-                "!".yellow()
+                "!".warn()
             );
         }
-        println!("    → {}   turn Hedge on", "hedge on".cyan());
+        println!("    → {}   turn Hedge on", "hedge on".command());
         println!();
         return Ok(0);
     }
 
-    println!("  {} {}", ok(), "Hedge is off.".bold());
+    println!("  {} {}", ok(), "Hedge is off.".strong());
     match (&target, removed) {
         (_, true) => println!(
             "    claude code  talks to Anthropic directly (removed env.ANTHROPIC_BASE_URL from {})",
@@ -1394,7 +1394,7 @@ pub(crate) async fn cmd_off(config_path: &Path) -> Result<i32> {
     if still_running {
         println!(
             "    {}            Hedge still runs in a terminal (`hedge run`); stop it there with Ctrl-C",
-            "!".yellow()
+            "!".warn()
         );
     }
     if let Some((recorded, line)) = &witness_line {
@@ -1409,11 +1409,11 @@ pub(crate) async fn cmd_off(config_path: &Path) -> Result<i32> {
         println!();
         println!(
             "  {} Open Claude Code sessions still point to Hedge and will fail with",
-            "!".yellow()
+            "!".warn()
         );
         println!("    \"Connection refused\" until you restart them.");
     }
-    println!("  Turn on again: {}", "hedge on".cyan());
+    println!("  Turn on again: {}", "hedge on".command());
     println!();
     Ok(0)
 }
@@ -1532,7 +1532,7 @@ pub(crate) fn doctor(spec_config: &Path, running: &Running) -> usize {
     let Some(manager) = Manager::detect() else {
         println!(
             "  {} {label}    not available on this operating system – use `hedge run`",
-            "·".dimmed()
+            "·".quiet()
         );
         return 0;
     };
@@ -1554,7 +1554,7 @@ pub(crate) fn doctor(spec_config: &Path, running: &Running) -> usize {
                     fail()
                 );
                 for line in last_log_lines(3) {
-                    println!("                   {} {}", "│".dimmed(), line);
+                    println!("                   {} {}", "│".quiet(), line);
                 }
                 println!("                   → hedge logs   then: hedge on");
             }
@@ -1572,7 +1572,7 @@ pub(crate) fn doctor(spec_config: &Path, running: &Running) -> usize {
         (false, true) => {
             println!(
                 "  {} {label}    {} {} is loaded, but its file {} is gone",
-                "!".yellow(),
+                "!".warn(),
                 manager.name(),
                 manager.id(),
                 tilde(&file)
@@ -1582,11 +1582,11 @@ pub(crate) fn doctor(spec_config: &Path, running: &Running) -> usize {
         (false, false) => match manager.usable() {
             Ok(()) => println!(
                 "  {} {label}    not set up – `hedge on` starts Hedge now and at every login",
-                "·".dimmed()
+                "·".quiet()
             ),
             Err(why) => println!(
                 "  {} {label}    not possible here: {why} – use `hedge run`",
-                "·".dimmed()
+                "·".quiet()
             ),
         },
     }
@@ -1596,7 +1596,7 @@ pub(crate) fn doctor(spec_config: &Path, running: &Running) -> usize {
     {
         println!(
             "  {} {label}    it was set up for another binary or config than this one",
-            "!".yellow()
+            "!".warn()
         );
         println!("                   → hedge on   sets it up again and restarts Hedge");
     }
@@ -1610,7 +1610,7 @@ pub(crate) fn doctor(spec_config: &Path, running: &Running) -> usize {
             .unwrap_or_default();
         println!(
             "  {} log           {} (last written {} ago; `hedge logs`)",
-            "·".dimmed(),
+            "·".quiet(),
             tilde(&log),
             super::human_duration(age.as_millis() as u64)
         );
