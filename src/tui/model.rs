@@ -20,17 +20,7 @@ use crate::witness::{self, Entry, FindingRecord, Problem, ToolRecord};
 /// Schlüssel für Anfragen, die keine Session mitschicken.
 pub const NO_SESSION: &str = "-";
 
-/// Bedeutung eines Textstücks; die Ansicht macht daraus eine Farbe.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Tone {
-    Ink,
-    Muted,
-    Dim,
-    Accent,
-    Ok,
-    Warn,
-    Bad,
-}
+pub use crate::ui::semantic::Tone;
 
 /// Eine Zeile der Sessions-Tabelle.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]

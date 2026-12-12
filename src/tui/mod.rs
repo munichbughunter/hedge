@@ -32,7 +32,6 @@ use crate::cli::{Control, Remote, Result, load_or_hint};
 use crate::tools::ToolPolicy;
 use crate::witness::{self, Entry};
 use model::{Decision, Fate, Filter, Model, Ruling, SessionRow, Source, TapeRow, Tone};
-use theme::{Depth, Theme};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Tab {
@@ -748,7 +747,7 @@ pub async fn run(config_path: &Path, remote: Remote) -> Result<i32> {
     if let Err(reason) = &control {
         app.link = Link::Down(reason.clone());
     }
-    let theme = Theme::new(Depth::detect());
+    let theme = crate::ui::current().tui_theme();
 
     let (tx, mut rx) = unbounded_channel::<Msg>();
     let stop = Arc::new(AtomicBool::new(false));

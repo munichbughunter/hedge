@@ -18,6 +18,7 @@
 //! - [`proxy`]     – axum-Handler, Weiterleitung, Streaming, Steuer-API
 //! - [`witness`]   – signierte Hash-Kette, Verifikation, Export
 //! - [`telemetry`] – OpenTelemetry-Export
+//! - [`ui`]        – Design-System: Themes, Farbtiefe, Marke – für TUI und CLI
 //! - [`tui`]       – `hedge watch`: Live-Ansicht im Terminal
 //! - [`cli`]       – Kommandos für Entwickler und Admins
 //! - [`deploy`]    – `hedge deploy compose`: das Verzeichnis für den zentralen Betrieb
@@ -36,4 +37,5 @@ pub mod sse;
 pub mod telemetry;
 pub mod tools;
 pub mod tui;
+pub mod ui;
 pub mod witness;
