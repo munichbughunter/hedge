@@ -2563,10 +2563,8 @@ mod tests {
     fn dump(buffer: &ratatui::buffer::Buffer) -> String {
         let area = buffer.area;
         let mask = |line: &str| -> String {
-            // Auch ein abgeschnittener Stempel (`12-16 0…`) trägt das Datum
-            // des Laufs: Tag und Stunde werden ebenso maskiert.
             let stamps = regex::Regex::new(
-                r"\d{4}-\d\d-\d\d \d\d:\d\d:\d\d|\d\d-\d\d \d[\d:]*|\d\d:\d\d:\d\d",
+                r"\d{4}-\d\d-\d\d \d\d:\d\d:\d\d|\d\d-\d\d \d\d:\d\d|\d\d:\d\d:\d\d",
             )
             .unwrap();
             let hashes = regex::Regex::new(r"[0-9a-f]{12,}").unwrap();
