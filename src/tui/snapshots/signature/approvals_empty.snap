@@ -224,7 +224,7 @@
     2..14 fg=Rgb(255, 79, 163) bg=Rgb(35, 35, 59) +BOLD
     14..148 fg=Rgb(255, 240, 216) bg=Rgb(35, 35, 59) +NONE
     148..150 fg=Rgb(255, 240, 216) bg=Rgb(20, 20, 38) +NONE
-15|   12-12 1…  EXPIRED   Bash                                          expired before anyone answered · HEDGE-SHELL-004 · session bbbb2222              |
+15|   00-00 0…  EXPIRED   Bash                                          expired before anyone answered · HEDGE-SHELL-004 · session bbbb2222              |
     0..1 fg=Rgb(255, 240, 216) bg=Rgb(20, 20, 38) +NONE
     1..2 fg=Rgb(255, 240, 216) bg=Rgb(35, 35, 59) +NONE
     2..13 fg=Rgb(145, 132, 159) bg=Rgb(35, 35, 59) +NONE
@@ -234,7 +234,7 @@
     69..136 fg=Rgb(201, 189, 208) bg=Rgb(35, 35, 59) +NONE
     136..148 fg=Rgb(255, 240, 216) bg=Rgb(35, 35, 59) +NONE
     148..150 fg=Rgb(255, 240, 216) bg=Rgb(20, 20, 38) +NONE
-16|   12-12 1…  REJECTED  Edit                                          via control api · no-billing · session bbbb2222                                  |
+16|   00-00 0…  REJECTED  Edit                                          via control api · no-billing · session bbbb2222                                  |
     0..1 fg=Rgb(255, 240, 216) bg=Rgb(20, 20, 38) +NONE
     1..2 fg=Rgb(255, 240, 216) bg=Rgb(35, 35, 59) +NONE
     2..13 fg=Rgb(145, 132, 159) bg=Rgb(48, 39, 64) +NONE
@@ -244,7 +244,7 @@
     69..116 fg=Rgb(201, 189, 208) bg=Rgb(48, 39, 64) +NONE
     116..148 fg=Rgb(255, 240, 216) bg=Rgb(48, 39, 64) +NONE
     148..150 fg=Rgb(255, 240, 216) bg=Rgb(20, 20, 38) +NONE
-17|   12-12 1…  APPROVED  Bash                                          via chat · HEDGE-SHELL-003 · session bbbb2222                                    |
+17|   00-00 0…  APPROVED  Bash                                          via chat · HEDGE-SHELL-003 · session bbbb2222                                    |
     0..1 fg=Rgb(255, 240, 216) bg=Rgb(20, 20, 38) +NONE
     1..2 fg=Rgb(255, 240, 216) bg=Rgb(35, 35, 59) +NONE
     2..13 fg=Rgb(145, 132, 159) bg=Rgb(35, 35, 59) +NONE

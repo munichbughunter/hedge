@@ -76,7 +76,7 @@
     11..148 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
     148..149 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
     149..150 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
-10| │ 12-12 1…  EXPIRED   Bash                                          expired before anyone answered · HEDGE-SHELL-004 · session bbbb2222            │ |
+10| │ 00-00 0…  EXPIRED   Bash                                          expired before anyone answered · HEDGE-SHELL-004 · session bbbb2222            │ |
     0..1 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
     1..2 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
     2..13 fg=Rgb(166, 163, 186) bg=Rgb(8, 7, 13) +NONE
@@ -87,7 +87,7 @@
     136..148 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
     148..149 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
     149..150 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
-11| │ 12-12 1…  REJECTED  Edit                                          via control api · no-billing · session bbbb2222                                │ |
+11| │ 00-00 0…  REJECTED  Edit                                          via control api · no-billing · session bbbb2222                                │ |
     0..1 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
     1..2 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
     2..13 fg=Rgb(166, 163, 186) bg=Rgb(8, 7, 13) +NONE
@@ -98,7 +98,7 @@
     116..148 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
     148..149 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
     149..150 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
-12| │ 12-12 1…  APPROVED  Bash                                          via chat · HEDGE-SHELL-003 · session bbbb2222                                  │ |
+12| │ 00-00 0…  APPROVED  Bash                                          via chat · HEDGE-SHELL-003 · session bbbb2222                                  │ |
     0..1 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
     1..2 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
     2..13 fg=Rgb(166, 163, 186) bg=Rgb(8, 7, 13) +NONE
