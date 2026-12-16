@@ -17,7 +17,10 @@ use super::theme::Theme;
 use super::{App, Chip, Link, Mode, Tab, TapeFilter};
 use crate::approvals::ApprovalInfo;
 use crate::cli::{human_count, human_duration, parse_ts, truncate};
+use crate::ui::branding;
 use crate::witness::Entry;
+
+mod signature;
 
 /// Darunter wird es unleserlich; dann lieber ein klarer Hinweis.
 const MIN_WIDTH: u16 = 72;
@@ -42,14 +45,24 @@ pub fn draw(f: &mut Frame, app: &App, t: &Theme, now: DateTime<Local>) {
         width: screen.width - 2,
         ..screen
     };
+    // Signature ordnet Kopf, Kennzahlen und Freigaben anders an; Live und
+    // Permissions teilen sich die Bausteine dieser Datei.
+    if t.is_signature() {
+        signature::draw(f, screen, area, app, t, now);
+        if app.mode == Mode::Help {
+            help(f, screen, t);
+        }
+        return;
+    }
     let confirming = matches!(app.mode, Mode::Confirm(_));
     let needs_h = if app.current_approval().is_some() || confirming {
         3
     } else {
         0
     };
+    // Kompakt entfällt die Leerzeile unter dem Kopf.
     let [head, needs, body, foot] = Layout::vertical([
-        Constraint::Length(2),
+        Constraint::Length(if t.compact() { 1 } else { 2 }),
         Constraint::Length(needs_h),
         Constraint::Min(0),
         Constraint::Length(1),
@@ -89,13 +102,113 @@ fn width_of(spans: &[Span]) -> u16 {
     spans.iter().map(|s| s.width()).sum::<usize>() as u16
 }
 
+/// Der Titel eines Abschnitts: Doering Night schreibt ihn pur, Signature
+/// mit eigenem Wort und der Diagonale davor (`╱╱ LIVE ACTIVITY`).
+fn title_of(night: &str, sig: &str, t: &Theme) -> String {
+    if t.is_signature() {
+        branding::heading(sig, t.prefs.unicode)
+    } else {
+        night.to_owned()
+    }
+}
+
 /// Rahmen mit Versalien-Titel links und einer leisen Notiz rechts.
-fn panel<'a>(title: &str, note: String, t: &Theme) -> Block<'a> {
+fn boxed<'a>(title: &str, note: String, t: &Theme) -> Block<'a> {
     Block::new()
         .borders(Borders::ALL)
         .border_style(t.fg(t.line))
-        .title(Line::from(s(format!(" {title} "), t.bold(Tone::Accent))))
+        .title(Line::from(s(format!(" {title} "), t.heading())))
         .title(Line::from(s(format!(" {note} "), t.tone(Tone::Muted))).right_aligned())
+}
+
+/// Zeichnet den Rahmen eines Abschnitts und liefert die Fläche darin.
+fn open_panel(f: &mut Frame, area: Rect, title: &str, note: String, t: &Theme) -> Rect {
+    open_panel_with(f, area, vec![s(format!(" {title} "), t.heading())], note, t)
+}
+
+/// Wie [`open_panel`], mit frei gesetztem Titel (z. B. Titel plus Filter).
+///
+/// Doering Night rahmt den Abschnitt ein. Signature kommt ohne Kasten aus:
+/// eine Überschrift, die in eine Linie ausläuft, darunter die Fläche des
+/// Panels – mit einer Spalte Abstand zum nächsten.
+fn open_panel_with(
+    f: &mut Frame,
+    area: Rect,
+    title: Vec<Span<'static>>,
+    note: String,
+    t: &Theme,
+) -> Rect {
+    if !t.is_signature() {
+        let block = Block::new()
+            .borders(Borders::ALL)
+            .border_style(t.fg(t.line))
+            .title(Line::from(title))
+            .title(Line::from(s(format!(" {note} "), t.tone(Tone::Muted))).right_aligned());
+        let inner = block.inner(area);
+        f.render_widget(block, area);
+        return inner;
+    }
+    if area.height == 0 || area.width < 4 {
+        return Rect::default();
+    }
+    let width = area.width - 1;
+    let head = Rect {
+        width,
+        height: 1,
+        ..area
+    };
+    // Der Titel beginnt bündig; sein führendes Leerzeichen entfällt.
+    let mut spans = title;
+    if let Some(first) = spans.first_mut() {
+        *first = s(first.content.trim_start().to_owned(), first.style);
+    }
+    let note = if note.is_empty() {
+        String::new()
+    } else {
+        format!(" {note}")
+    };
+    let used = width_of(&spans) as usize + note.chars().count();
+    let line = (width as usize).saturating_sub(used);
+    spans.push(s(
+        branding::rule(t.prefs.unicode).repeat(line),
+        t.fg(t.line),
+    ));
+    spans.push(s(note, t.tone(Tone::Muted)));
+    f.render_widget(Paragraph::new(Line::from(spans)), head);
+    let body = Rect {
+        y: area.y + 1,
+        width,
+        height: area.height - 1,
+        ..area
+    };
+    f.render_widget(Block::new().style(t.panel()), body);
+    // Links eine Spalte Rand; rechts reicht der Inhalt bis an die Kante
+    // der Fläche – so bleibt er so breit wie im gerahmten Panel.
+    Rect {
+        x: body.x + 1,
+        width: body.width.saturating_sub(1),
+        ..body
+    }
+}
+
+/// Die Marke vor der gewählten Zeile.
+fn mark(on: bool, t: &Theme) -> Span<'static> {
+    if on {
+        s("▌", t.indicator())
+    } else {
+        s(" ", Style::new())
+    }
+}
+
+/// Hinterlegt jede zweite Zeile einer Liste (nur Signature).
+fn stripe(mut line: Line<'static>, row: usize, width: u16, t: &Theme) -> Line<'static> {
+    let style = t.zebra(row);
+    if style == Style::new() {
+        return line;
+    }
+    let gap = (width as usize).saturating_sub(line.width());
+    line.push_span(s(" ".repeat(gap), Style::new()));
+    line.style(style)
 }
 
 /// `12:39:50` für heute, sonst `11-09 12:39`.
@@ -222,7 +335,7 @@ fn header(f: &mut Frame, area: Rect, app: &App, t: &Theme, now: DateTime<Local>)
     place(clock, false, &mut right);
     right.pop();
 
-    let [row, _] = Layout::vertical([Constraint::Length(1), Constraint::Length(1)]).areas(area);
+    let [row, _] = Layout::vertical([Constraint::Length(1), Constraint::Min(0)]).areas(area);
     let [l, r] =
         Layout::horizontal([Constraint::Min(0), Constraint::Length(width_of(&right))]).areas(row);
     f.render_widget(Paragraph::new(Line::from(left)), l);
@@ -300,52 +413,81 @@ fn needs_you(f: &mut Frame, area: Rect, app: &App, t: &Theme) {
 // ---------- Übersicht ----------
 
 fn overview(f: &mut Frame, area: Rect, app: &App, t: &Theme, now: DateTime<Local>) {
-    // Ein entfernter Hedge, von dem (noch) nichts zu lesen ist: sagen, warum.
-    if app.remote && app.model.entries.is_empty() {
-        let mut text = vec![
-            Line::from(""),
-            Line::from(s(
-                format!("  Watching a remote hedge at {}.", app.base),
-                t.tone(Tone::Ink),
-            )),
-        ];
-        match &app.remote_error {
-            Some(reason) => {
-                text.push(Line::from(s(
-                    format!("  Its witness cannot be read: {reason}"),
-                    t.tone(Tone::Warn),
-                )));
-                text.push(Line::from(s(
-                    "  Approvals still work from here: press 3.",
-                    t.tone(Tone::Muted),
-                )));
-            }
-            None => text.push(Line::from(s(
-                "  Reading its witness over the control API …",
-                t.tone(Tone::Muted),
-            ))),
-        }
-        f.render_widget(Paragraph::new(text), area);
+    if remote_note(f, area, app, t) {
         return;
     }
     let rows = app.visible_sessions();
     // Tabelle: Rahmen (2) + Kopf (1) + Zeilen + Zähler (3); der Live-Strom
     // behält mindestens ein Drittel.
-    let want = rows.len().max(1) as u16 + 6;
+    let want = rows.len().max(1) as u16 + if t.compact() { 5 } else { 6 };
     let most = area.height.saturating_sub(area.height / 3).max(8);
     let [top, bottom] =
         Layout::vertical([Constraint::Length(want.min(most)), Constraint::Min(0)]).areas(area);
+    sessions_panel(f, top, app, t, &rows, now, true);
+    live_stream(f, bottom, app, t, now);
+}
 
+/// Ein entfernter Hedge, von dem (noch) nichts zu lesen ist: sagen, warum.
+/// Liefert `true`, wenn der Hinweis die Fläche belegt.
+fn remote_note(f: &mut Frame, area: Rect, app: &App, t: &Theme) -> bool {
+    if !(app.remote && app.model.entries.is_empty()) {
+        return false;
+    }
+    let mut text = vec![
+        Line::from(""),
+        Line::from(s(
+            format!("  Watching a remote hedge at {}.", app.base),
+            t.tone(Tone::Ink),
+        )),
+    ];
+    match &app.remote_error {
+        Some(reason) => {
+            text.push(Line::from(s(
+                format!("  Its witness cannot be read: {reason}"),
+                t.tone(Tone::Warn),
+            )));
+            text.push(Line::from(s(
+                "  Approvals still work from here: press 3.",
+                t.tone(Tone::Muted),
+            )));
+        }
+        None => text.push(Line::from(s(
+            "  Reading its witness over the control API …",
+            t.tone(Tone::Muted),
+        ))),
+    }
+    f.render_widget(Paragraph::new(text), area);
+    true
+}
+
+/// Die Tabelle der Sessions in ihrem Panel. Doering Night stellt die Zähler
+/// darunter (`with_stats`); Signature zeigt sie als eigene Karten.
+fn sessions_panel(
+    f: &mut Frame,
+    area: Rect,
+    app: &App,
+    t: &Theme,
+    rows: &[&SessionRow],
+    now: DateTime<Local>,
+    with_stats: bool,
+) {
     let active = rows.iter().filter(|r| is_active(r, now)).count();
-    let block = panel(
-        "SESSIONS",
+    let inner = open_panel(
+        f,
+        area,
+        &title_of("SESSIONS", "ACTIVE SESSIONS", t),
         format!("{} sessions · {active} active", rows.len()),
         t,
     );
-    let inner = block.inner(top);
-    f.render_widget(block, top);
-    let [table_area, stats_area] =
-        Layout::vertical([Constraint::Min(0), Constraint::Length(3)]).areas(inner);
+    let [table_area, stats_area] = Layout::vertical([
+        Constraint::Min(0),
+        Constraint::Length(match (with_stats, t.compact()) {
+            (false, _) => 0,
+            (true, true) => 2,
+            (true, false) => 3,
+        }),
+    ])
+    .areas(inner);
 
     if rows.is_empty() {
         let text = if app.model.sessions.is_empty() {
@@ -358,10 +500,15 @@ fn overview(f: &mut Frame, area: Rect, app: &App, t: &Theme, now: DateTime<Local
         };
         f.render_widget(Paragraph::new(text).style(t.tone(Tone::Muted)), table_area);
     } else {
-        sessions_table(f, table_area, app, t, &rows, now);
+        sessions_table(f, table_area, app, t, rows, now);
     }
-    stats(f, stats_area, app, t, now);
+    if with_stats {
+        stats(f, stats_area, app, t, now);
+    }
+}
 
+/// Der Live-Strom aller Sessions, neueste zuerst.
+fn live_stream(f: &mut Frame, area: Rect, app: &App, t: &Theme, now: DateTime<Local>) {
     let filter = Filter {
         session: None,
         ..app.filter()
@@ -371,9 +518,13 @@ fn overview(f: &mut Frame, area: Rect, app: &App, t: &Theme, now: DateTime<Local
     } else {
         "newest first"
     };
-    let block = panel("LIVE", note.to_owned(), t);
-    let inner = block.inner(bottom);
-    f.render_widget(block, bottom);
+    let inner = open_panel(
+        f,
+        area,
+        &title_of("LIVE", "LIVE ACTIVITY", t),
+        note.to_owned(),
+        t,
+    );
     let lines: Vec<Line> = app
         .model
         .entries
@@ -381,7 +532,15 @@ fn overview(f: &mut Frame, area: Rect, app: &App, t: &Theme, now: DateTime<Local
         .rev()
         .filter(|e| filter.wants(e))
         .take(inner.height as usize)
-        .map(|e| entry_line(e, app, t, inner.width as usize, now))
+        .enumerate()
+        .map(|(n, e)| {
+            stripe(
+                entry_line(e, app, t, inner.width as usize, now),
+                n,
+                inner.width,
+                t,
+            )
+        })
         .collect();
     if lines.is_empty() {
         f.render_widget(
@@ -506,15 +665,15 @@ fn sessions_table(
                 r.client.clone().unwrap_or_else(|| "–".into()),
                 t.tone(Tone::Muted),
             ),
-            s(r.models.join(", "), t.tone(Tone::Accent)),
-            s(when(&r.first, now), t.tone(Tone::Muted)),
+            s(r.models.join(", "), t.subject()),
+            s(when(&r.first, now), t.time()),
             state,
             s(r.requests.to_string(), t.tone(Tone::Ink)),
             s(r.tools.to_string(), t.tone(Tone::Ink)),
             num(r.blocked, Tone::Bad),
             num(r.held, Tone::Warn),
             num(r.flagged, Tone::Warn),
-            num(r.findings, Tone::Accent),
+            num(r.findings, t.masked()),
             s(human_count(r.tokens), t.tone(Tone::Muted)),
             witness,
         ]
@@ -541,7 +700,7 @@ fn sessions_table(
         if n == at {
             row.style(t.selected())
         } else {
-            row
+            row.style(t.zebra(n))
         }
     });
     // Das Modell bekommt den Platz, der übrig bleibt.
@@ -552,7 +711,7 @@ fn sessions_table(
     let table = Table::new(body, widths)
         .header(header)
         .column_spacing(COLUMN_GAP)
-        .highlight_symbol(Line::from(s("▌", t.bold(Tone::Accent))))
+        .highlight_symbol(Line::from(mark(true, t)))
         .style(t.tone(Tone::Ink));
     let mut state = TableState::new().with_selected(Some(at));
     f.render_stateful_widget(table, area, &mut state);
@@ -585,16 +744,18 @@ fn stats(f: &mut Frame, area: Rect, app: &App, t: &Theme, now: DateTime<Local>) 
         big(m.totals.blocked, Tone::Bad),
         big(m.totals.held, Tone::Warn),
         big(m.totals.flagged, Tone::Warn),
-        big(m.totals.findings, Tone::Accent),
+        big(m.totals.findings, t.masked()),
         s(
             human_count(m.tokens_on(now.date_naive())),
             t.bold(Tone::Ink),
         ),
     ]);
-    f.render_widget(
-        Paragraph::new(vec![Line::from(""), label_line, values]),
-        area,
-    );
+    // Kompakt stehen die Zähler direkt unter der Tabelle.
+    let mut lines = vec![label_line, values];
+    if !t.compact() {
+        lines.insert(0, Line::from(""));
+    }
+    f.render_widget(Paragraph::new(lines), area);
 }
 
 // ---------- Einträge ----------
@@ -624,9 +785,9 @@ fn entry_line(
             s(fit("held", 6), t.tone(Tone::Warn))
         }
     } else if loud {
-        s(fit(label, 6), t.bold(tone))
+        s(fit(label, 6), t.bold(t.verdict(tone)))
     } else {
-        s(fit(label, 6), t.tone(tone))
+        s(fit(label, 6), t.tone(t.verdict(tone)))
     };
     let session = match &e.session {
         Some(id) => s(fit(id, 8), t.tone(Tone::Ink)),
@@ -647,12 +808,12 @@ fn entry_line(
         Tone::Ink
     };
     Line::from(vec![
-        s(format!(" {time}  "), t.tone(Tone::Muted)),
+        s(format!(" {time}  "), t.time()),
         session,
         s("  ", Style::new()),
         verdict,
         s("  ", Style::new()),
-        s(fit(&subject, subject_w), t.tone(Tone::Accent)),
+        s(fit(&subject, subject_w), t.subject()),
         s("  ", Style::new()),
         s(fit(&detail, detail_w), t.tone(detail_tone)),
         s("  ", Style::new()),
@@ -718,7 +879,9 @@ fn wrap(text: &str, width: usize, max: usize) -> Vec<String> {
 
 /// Eine Schaltfläche in einer Reihe: die gewählte gefüllt, die anderen leise.
 fn choice(label: String, on: bool, t: &Theme) -> Span<'static> {
-    if on {
+    if t.is_signature() {
+        s(format!(" {label} "), t.tab(on))
+    } else if on {
         s(format!(" {label} "), t.chip(t.accent))
     } else {
         s(format!(" {label} "), t.tone(Tone::Muted))
@@ -737,7 +900,7 @@ fn fate_span(fate: Fate, t: &Theme) -> Span<'static> {
         Fate::Waiting => s(" WAITING ", t.chip(t.warn)),
         Fate::Blocked => s("BLOCKED", t.bold(Tone::Bad)),
         Fate::Flagged => s("RAN · FLAGGED", t.tone(Tone::Warn)),
-        Fate::Masked => s("MASKED · SENT", t.tone(Tone::Accent)),
+        Fate::Masked => s("MASKED · SENT", t.tone(t.masked())),
         Fate::Approved { ran: true } => s("APPROVED · RAN", t.tone(Tone::Ok)),
         Fate::Approved { ran: false } => s("APPROVED", t.tone(Tone::Ok)),
         Fate::Rejected => s("REJECTED", t.bold(Tone::Bad)),
@@ -746,11 +909,11 @@ fn fate_span(fate: Fate, t: &Theme) -> Span<'static> {
     }
 }
 
-fn ruling_tone(r: Ruling) -> Tone {
+fn ruling_tone(r: Ruling, t: &Theme) -> Tone {
     match r {
         Ruling::Hold | Ruling::Flag => Tone::Warn,
         Ruling::Deny | Ruling::Block => Tone::Bad,
-        Ruling::Redact => Tone::Accent,
+        Ruling::Redact => t.masked(),
     }
 }
 
@@ -845,7 +1008,7 @@ fn session_head(
             t.tone(Tone::Muted),
         ),
         dot.clone(),
-        s(r.models.join(", "), t.tone(Tone::Accent)),
+        s(r.models.join(", "), t.subject()),
         dot.clone(),
         s(
             format!(
@@ -881,7 +1044,7 @@ fn session_head(
         dot.clone(),
         part(r.flagged, "flagged", Tone::Warn),
         dot.clone(),
-        part(r.findings, "findings", Tone::Accent),
+        part(r.findings, "findings", t.masked()),
         dot,
         s(
             format!("{} tokens", human_count(r.tokens)),
@@ -892,12 +1055,12 @@ fn session_head(
         s("EXPORT ", t.tone(Tone::Muted)),
         s(
             format!("hedge export --session {} -o run.json ", r.id),
-            t.tone(Tone::Ink),
+            t.command(),
         ),
     ];
     let verify = vec![
         s("VERIFY ", t.tone(Tone::Muted)),
-        s("hedge verify --bundle run.json ", t.tone(Tone::Ink)),
+        s("hedge verify --bundle run.json ", t.command()),
     ];
     let [row1, row2, _] = Layout::vertical([Constraint::Length(1); 3]).areas(area);
     for (row, left, right) in [(row1, who, export), (row2, facts, verify)] {
@@ -915,17 +1078,15 @@ fn session_head(
 }
 
 fn session_list(f: &mut Frame, area: Rect, app: &App, t: &Theme, now: DateTime<Local>) {
-    let block = panel("SESSIONS", "← →".to_owned(), t);
-    let inner = block.inner(area);
-    f.render_widget(block, area);
+    let inner = open_panel(
+        f,
+        area,
+        &title_of("SESSIONS", "SESSIONS", t),
+        "← →".to_owned(),
+        t,
+    );
     let width = inner.width;
-    let mark = |on: bool| {
-        if on {
-            s("▌", t.bold(Tone::Accent))
-        } else {
-            s(" ", Style::new())
-        }
-    };
+    let mark = |on: bool| mark(on, t);
     let paint = |line: Line<'static>, on: bool| if on { select(line, width, t) } else { line };
 
     let all = app.focus.is_none();
@@ -975,7 +1136,7 @@ fn session_list(f: &mut Frame, area: Rect, app: &App, t: &Theme, now: DateTime<L
             (r.blocked, "blocked", Tone::Bad),
             (r.held, "held", Tone::Warn),
             (r.flagged, "flagged", Tone::Warn),
-            (r.findings, "found", Tone::Accent),
+            (r.findings, "found", t.masked()),
         ] {
             if n > 0 {
                 marks.push(s(format!("{n} {word} "), t.tone(tone)));
@@ -1001,9 +1162,13 @@ fn session_list(f: &mut Frame, area: Rect, app: &App, t: &Theme, now: DateTime<L
 }
 
 fn tool_mix(f: &mut Frame, area: Rect, t: &Theme, mix: &[(&str, usize)]) {
-    let block = panel("TOOL MIX", format!("{} tools", mix.len()), t);
-    let inner = block.inner(area);
-    f.render_widget(block, area);
+    let inner = open_panel(
+        f,
+        area,
+        &title_of("TOOL MIX", "TOOL MIX", t),
+        format!("{} tools", mix.len()),
+        t,
+    );
     let most = mix.first().map_or(1, |(_, n)| *n).max(1);
     let bar_w = (inner.width as usize).saturating_sub(12 + 5);
     let lines: Vec<Line> = mix
@@ -1029,7 +1194,10 @@ fn tool_mix(f: &mut Frame, area: Rect, t: &Theme, mix: &[(&str, usize)]) {
 }
 
 fn tape(f: &mut Frame, area: Rect, app: &App, t: &Theme) {
-    let mut title = vec![s(" TAPE ", t.bold(Tone::Accent))];
+    let mut title = vec![s(
+        format!(" {} ", title_of("TAPE", "EVENT TIMELINE", t)),
+        t.heading(),
+    )];
     for filter in TapeFilter::ALL {
         title.push(choice(filter.title().to_owned(), filter == app.tape, t));
     }
@@ -1038,13 +1206,7 @@ fn tape(f: &mut Frame, area: Rect, app: &App, t: &Theme) {
         note.push_str(&format!("filter: {} · ", app.query));
     }
     note.push_str("newest first");
-    let block = Block::new()
-        .borders(Borders::ALL)
-        .border_style(t.fg(t.line))
-        .title(Line::from(title))
-        .title(Line::from(s(format!(" {note} "), t.tone(Tone::Muted))).right_aligned());
-    let inner = block.inner(area);
-    f.render_widget(block, area);
+    let inner = open_panel_with(f, area, title, note, t);
     let [head, body] = Layout::vertical([Constraint::Length(1), Constraint::Min(0)]).areas(inner);
 
     let with_session = app.focus.is_none();
@@ -1085,18 +1247,14 @@ fn tape(f: &mut Frame, area: Rect, app: &App, t: &Theme) {
             let on = i == app.cursor;
             let child = !matches!(r.evt, "MODEL" | "BLOCK") && e.event.is_none();
             let mut spans = vec![
-                if on {
-                    s("▌", t.bold(Tone::Accent))
-                } else {
-                    s(" ", Style::new())
-                },
+                mark(on, t),
                 // Unterzeilen einer Anfrage wiederholen die Zeit nicht.
                 s(
                     format!(
                         "{}  ",
                         fit(&if child { String::new() } else { clock(&e.ts) }, 8)
                     ),
-                    t.tone(Tone::Muted),
+                    t.time(),
                 ),
             ];
             if with_session {
@@ -1107,22 +1265,31 @@ fn tape(f: &mut Frame, area: Rect, app: &App, t: &Theme) {
                 };
                 spans.push(s(fit(id, 10), t.tone(Tone::Ink)));
             }
+            // „MODEL“ ist kein Urteil: In Signature bleibt es Nebensache.
+            let evt_tone = if r.evt == "MODEL" {
+                t.subject_tone()
+            } else {
+                t.verdict(r.tone)
+            };
             spans.push(if r.evt == "HOLD" && r.status == "WAITING" {
                 s(" HOLD  ", t.chip(t.warn))
             } else if r.decision || r.approval {
-                s(fit(r.evt, 7), t.bold(r.tone))
+                s(fit(r.evt, 7), t.bold(evt_tone))
             } else {
-                s(fit(r.evt, 7), t.tone(r.tone))
+                s(fit(r.evt, 7), t.tone(evt_tone))
             });
             spans.push(s(fit(&r.tool, 10), t.tone(Tone::Ink)));
             let text_tone = match r.evt {
                 "MODEL" | "TOOL" | "START" | "STOP" | "NOTE" | "EVENT" => Tone::Muted,
-                "FIND" => r.tone,
+                "FIND" => t.verdict(r.tone),
                 _ => Tone::Ink,
             };
             spans.push(s(fit(&r.text, text_w), t.tone(text_tone)));
             spans.push(s("  ", Style::new()));
-            spans.push(s(fit(&r.status, status_w), t.tone(r.status_tone)));
+            spans.push(s(
+                fit(&r.status, status_w),
+                t.tone(t.verdict(r.status_tone)),
+            ));
             if ms_w > 0 {
                 let ms = r.ms.map(human_duration).unwrap_or_default();
                 spans.push(s(format!("{ms:>ms_w$}"), t.tone(Tone::Dim)));
@@ -1131,7 +1298,7 @@ fn tape(f: &mut Frame, area: Rect, app: &App, t: &Theme) {
             if on {
                 select(line, inner.width, t)
             } else {
-                line
+                stripe(line, i, inner.width, t)
             }
         })
         .collect();
@@ -1158,9 +1325,7 @@ fn record_detail(
     now: DateTime<Local>,
 ) {
     let note = picked.map_or(String::new(), |(e, _)| format!("record #{}", e.seq));
-    let block = panel("DETAIL", note, t);
-    let inner = block.inner(area);
-    f.render_widget(block, area);
+    let inner = open_panel(f, area, &title_of("DETAIL", "EVENT DETAIL", t), note, t);
     let Some((e, row)) = picked else {
         f.render_widget(
             Paragraph::new(" select a row with ↑ ↓").style(t.tone(Tone::Dim)),
@@ -1200,10 +1365,15 @@ fn record_detail(
         1,
     );
     if let Some(event) = &e.event {
-        put("EVENT", event, Tone::Accent, 1);
+        put("EVENT", event, t.subject_tone(), 1);
         put("DETAIL", e.detail.as_deref().unwrap_or("–"), Tone::Ink, 6);
     } else {
-        put("MODEL", e.model.as_deref().unwrap_or("–"), Tone::Accent, 1);
+        put(
+            "MODEL",
+            e.model.as_deref().unwrap_or("–"),
+            t.subject_tone(),
+            1,
+        );
         put(
             "UPSTREAM",
             &format!("{} {} {}", e.upstream, e.method, e.path),
@@ -1212,7 +1382,7 @@ fn record_detail(
         );
         let (action, tone) = match e.action.as_str() {
             "block" => ("blocked – never reached the model", Tone::Bad),
-            "redact" => ("forwarded with findings masked", Tone::Accent),
+            "redact" => ("forwarded with findings masked", t.masked()),
             _ => ("forwarded unchanged", Tone::Ok),
         };
         put("PROMPT", action, tone, 2);
@@ -1253,7 +1423,7 @@ fn record_detail(
     });
     if let Some(call) = call.filter(|_| e.event.is_none()) {
         put("", "", Tone::Ink, 1);
-        put("CALL", &call.name, Tone::Accent, 1);
+        put("CALL", &call.name, t.subject_tone(), 1);
         put(
             "INPUT",
             call.preview.as_deref().unwrap_or("–"),
@@ -1263,7 +1433,7 @@ fn record_detail(
         if let Some(rule) = &call.rule {
             put("RULE", &rule_words(rule, app), Tone::Ink, 3);
         }
-        put("OUTCOME", &row.status, row.status_tone, 1);
+        put("OUTCOME", &row.status, t.verdict(row.status_tone), 1);
         if let Some(id) = &call.approval {
             let answer = match app.model.answer(id) {
                 Some(a) if a.via.is_empty() => {
@@ -1314,9 +1484,13 @@ fn policy_box(f: &mut Frame, area: Rect, app: &App, t: &Theme, scope: &[&Entry])
     } else {
         "all sessions"
     };
-    let block = panel("POLICY", note.to_owned(), t);
-    let inner = block.inner(area);
-    f.render_widget(block, area);
+    let inner = open_panel(
+        f,
+        area,
+        &title_of("POLICY", "POLICY", t),
+        note.to_owned(),
+        t,
+    );
     let tools = || scope.iter().flat_map(|e| &e.tools);
     let hit = |x: &&crate::witness::ToolRecord| x.rule.is_some() && x.decision != "allow";
     let counts = [
@@ -1344,7 +1518,7 @@ fn policy_box(f: &mut Frame, area: Rect, app: &App, t: &Theme, scope: &[&Entry])
                 .iter()
                 .filter(|e| e.action == "redact" && e.findings.iter().any(|x| !x.repeat))
                 .count(),
-            Tone::Accent,
+            t.masked(),
         ),
         (
             "BLOCKED",
@@ -1376,7 +1550,9 @@ fn policy_box(f: &mut Frame, area: Rect, app: &App, t: &Theme, scope: &[&Entry])
 const CARD_HEIGHT: u16 = 10;
 
 fn approvals_tab(f: &mut Frame, area: Rect, app: &App, t: &Theme, now: DateTime<Local>) {
-    let block = panel(
+    let inner = open_panel(
+        f,
+        area,
         "APPROVALS",
         format!(
             "{} waiting · {} answered",
@@ -1385,8 +1561,6 @@ fn approvals_tab(f: &mut Frame, area: Rect, app: &App, t: &Theme, now: DateTime<
         ),
         t,
     );
-    let inner = block.inner(area);
-    f.render_widget(block, area);
 
     let intro = "Calls hedge is holding until a person answers. An answer binds to the exact call, is signed into the witness and works once. Answer right here: a approve · d deny.";
     let intro = wrap(intro, (inner.width as usize).saturating_sub(2), 3);
@@ -1414,18 +1588,7 @@ fn approvals_tab(f: &mut Frame, area: Rect, app: &App, t: &Theme, now: DateTime<
     f.render_widget(Paragraph::new(lines), text);
 
     if app.approvals.is_empty() {
-        let line = match &app.link {
-            Link::Down(reason) => Line::from(vec![
-                s(" ✗ ", t.bold(Tone::Bad)),
-                s(reason.clone(), t.tone(Tone::Ink)),
-            ]),
-            Link::Unknown => Line::from(s(" asking hedge…", t.tone(Tone::Dim))),
-            Link::Up => Line::from(vec![
-                s(" ✓ ", t.tone(Tone::Ok)),
-                s("nothing is waiting for approval", t.tone(Tone::Ink)),
-            ]),
-        };
-        f.render_widget(Paragraph::new(line), cards);
+        f.render_widget(Paragraph::new(nothing_waiting(app, t)), cards);
     } else {
         let first = app.sel_approval.saturating_sub(shown - 1);
         let slots = Layout::vertical(vec![Constraint::Length(CARD_HEIGHT); shown]).split(cards);
@@ -1438,14 +1601,41 @@ fn approvals_tab(f: &mut Frame, area: Rect, app: &App, t: &Theme, now: DateTime<
     }
 
     let mut lines = vec![Line::from(s(" ANSWERED", t.bold(Tone::Accent)))];
-    let width = answered.width as usize;
-    for a in app
-        .model
-        .answers
-        .iter()
-        .rev()
-        .take(answered.height.saturating_sub(1) as usize)
-    {
+    lines.extend(answered_lines(
+        app,
+        t,
+        now,
+        answered.width as usize,
+        answered.height.saturating_sub(1) as usize,
+    ));
+    f.render_widget(Paragraph::new(lines), answered);
+}
+
+/// Was dasteht, wenn nichts wartet – oder warum Hedge es nicht sagen kann.
+fn nothing_waiting(app: &App, t: &Theme) -> Line<'static> {
+    match &app.link {
+        Link::Down(reason) => Line::from(vec![
+            s(" ✗ ", t.bold(Tone::Bad)),
+            s(reason.clone(), t.tone(Tone::Ink)),
+        ]),
+        Link::Unknown => Line::from(s(" asking hedge…", t.tone(Tone::Dim))),
+        Link::Up => Line::from(vec![
+            s(" ✓ ", t.tone(Tone::Ok)),
+            s("nothing is waiting for approval", t.tone(Tone::Ink)),
+        ]),
+    }
+}
+
+/// Die beantworteten Freigaben, neueste zuerst, höchstens `max` Zeilen.
+fn answered_lines(
+    app: &App,
+    t: &Theme,
+    now: DateTime<Local>,
+    width: usize,
+    max: usize,
+) -> Vec<Line<'static>> {
+    let mut lines = Vec::new();
+    for (n, a) in app.model.answers.iter().rev().take(max).enumerate() {
         let (word, tone) = match a.verdict {
             Verdict::Approved => ("APPROVED", Tone::Ok),
             Verdict::Rejected => ("REJECTED", Tone::Bad),
@@ -1463,17 +1653,19 @@ fn approvals_tab(f: &mut Frame, area: Rect, app: &App, t: &Theme, now: DateTime<
             a.session.as_deref().unwrap_or("–")
         );
         let command_w = width.saturating_sub(1 + 10 + 10 + 14 + 2).clamp(10, 50) * 3 / 5;
-        lines.push(Line::from(vec![
-            s(
-                format!(" {}  ", fit(&when(&a.ts, now), 8)),
-                t.tone(Tone::Muted),
-            ),
-            s(fit(word, 10), t.bold(tone)),
-            s(fit(&a.tool, 14), t.tone(Tone::Accent)),
-            s(fit(command, command_w), t.tone(Tone::Ink)),
-            s("  ", Style::new()),
-            s(tail, t.tone(Tone::Muted)),
-        ]));
+        lines.push(stripe(
+            Line::from(vec![
+                s(format!(" {}  ", fit(&when(&a.ts, now), 8)), t.time()),
+                s(fit(word, 10), t.bold(tone)),
+                s(fit(&a.tool, 14), t.subject()),
+                s(fit(command, command_w), t.tone(Tone::Ink)),
+                s("  ", Style::new()),
+                s(tail, t.tone(Tone::Muted)),
+            ]),
+            n,
+            width as u16,
+            t,
+        ));
     }
     if app.model.answers.is_empty() {
         lines.push(Line::from(s(
@@ -1481,7 +1673,7 @@ fn approvals_tab(f: &mut Frame, area: Rect, app: &App, t: &Theme, now: DateTime<
             t.tone(Tone::Dim),
         )));
     }
-    f.render_widget(Paragraph::new(lines), answered);
+    lines
 }
 
 fn approval_card(
@@ -1595,13 +1787,13 @@ fn permissions_tab(f: &mut Frame, area: Rect, app: &App, t: &Theme, now: DateTim
         .iter()
         .filter(|(_, fate)| *fate == Fate::Waiting)
         .count();
-    let block = panel(
-        "PERMISSIONS",
+    let inner = open_panel(
+        f,
+        area,
+        &title_of("PERMISSIONS", "SECURITY DECISIONS", t),
         format!("{} decisions · {waiting} waiting", all.len()),
         t,
     );
-    let inner = block.inner(area);
-    f.render_widget(block, area);
     let text = "Every decision that was not a plain allow, and what came of it. ← → narrows, enter opens the session.";
     let text = wrap(text, (inner.width as usize).saturating_sub(2), 2);
     let [chips, intro, head, body, detail] = Layout::vertical([
@@ -1675,17 +1867,13 @@ fn permissions_tab(f: &mut Frame, area: Rect, app: &App, t: &Theme, now: DateTim
             let outcome = fate_span(*fate, t);
             let pad = 16usize.saturating_sub(outcome.width());
             let mut spans = vec![
-                if on {
-                    s("▌", t.bold(Tone::Accent))
-                } else {
-                    s(" ", Style::new())
-                },
-                s(fit(&when(&d.ts, now), 12), t.tone(Tone::Muted)),
+                mark(on, t),
+                s(fit(&when(&d.ts, now), 12), t.time()),
                 s(fit(&d.session, 10), t.tone(Tone::Ink)),
-                s(fit(&d.call, 12), t.tone(Tone::Accent)),
+                s(fit(&d.call, 12), t.subject()),
                 s(fit(&d.args, args_w), t.tone(Tone::Ink)),
                 s(" ", Style::new()),
-                s(fit(d.ruling.label(), 9), t.bold(ruling_tone(d.ruling))),
+                s(fit(d.ruling.label(), 9), t.bold(ruling_tone(d.ruling, t))),
             ];
             if rule_w > 0 {
                 spans.push(s(
@@ -1706,7 +1894,7 @@ fn permissions_tab(f: &mut Frame, area: Rect, app: &App, t: &Theme, now: DateTim
             if on {
                 select(line, inner.width, t)
             } else {
-                line
+                stripe(line, i, inner.width, t)
             }
         })
         .collect();
@@ -1794,9 +1982,9 @@ fn answered_by(d: &Decision, fate: Fate, app: &App, now: DateTime<Local>) -> Str
 fn footer(f: &mut Frame, area: Rect, app: &App, t: &Theme) {
     if app.mode == Mode::Filter {
         let line = Line::from(vec![
-            s(" / ", t.bold(Tone::Accent)),
+            s(" / ", t.heading()),
             s(app.query.clone(), t.bold(Tone::Ink)),
-            s("▏", t.tone(Tone::Accent)),
+            s("▏", t.fg(t.brand)),
             s("   enter keep · esc clear", t.tone(Tone::Muted)),
         ]);
         f.render_widget(Paragraph::new(line), area);
@@ -1863,6 +2051,13 @@ fn footer(f: &mut Frame, area: Rect, app: &App, t: &Theme) {
     if !app.query.is_empty() && app.tab != Tab::Live {
         right.push(s(format!("filter: {} ", app.query), t.tone(Tone::Accent)));
     }
+    // Signature verabschiedet sich mit der Marke – wenn die Tasten Platz lassen.
+    if t.is_signature()
+        && t.prefs.branding
+        && width_of(&left) + width_of(&right) + branding::SIGN_OFF.len() as u16 + 3 <= area.width
+    {
+        right.push(s(format!("{} ", branding::SIGN_OFF), t.tagline()));
+    }
     let [l, r] =
         Layout::horizontal([Constraint::Min(0), Constraint::Length(width_of(&right))]).areas(area);
     f.render_widget(Paragraph::new(Line::from(left)), l);
@@ -1909,9 +2104,10 @@ fn help(f: &mut Frame, screen: Rect, t: &Theme) {
         .collect();
     f.render_widget(Clear, area);
     f.render_widget(
-        Paragraph::new(lines)
-            .alignment(Alignment::Left)
-            .block(panel("KEYS", "any key closes".to_owned(), t).style(Style::new().bg(t.raised))),
+        Paragraph::new(lines).alignment(Alignment::Left).block(
+            boxed(&title_of("KEYS", "KEYS", t), "any key closes".to_owned(), t)
+                .style(Style::new().bg(t.raised)),
+        ),
         area,
     );
 }
@@ -2359,6 +2555,186 @@ mod tests {
         assert!(tiny.contains("needs at least 72×14"));
     }
 
+    // ---------- Snapshots: Text und Stil jeder Zelle ----------
+
+    /// Schreibt den Puffer als Text plus Stil-Läufe. Zeiten und Hashes
+    /// wechseln mit jedem Lauf (der Witness stempelt und signiert echt) und
+    /// werden längengleich maskiert; die Stile bleiben davon unberührt.
+    fn dump(buffer: &ratatui::buffer::Buffer) -> String {
+        let area = buffer.area;
+        let mask = |line: &str| -> String {
+            let stamps = regex::Regex::new(
+                r"\d{4}-\d\d-\d\d \d\d:\d\d:\d\d|\d\d-\d\d \d\d:\d\d|\d\d:\d\d:\d\d",
+            )
+            .unwrap();
+            let hashes = regex::Regex::new(r"[0-9a-f]{12,}").unwrap();
+            let line = stamps.replace_all(line, |c: &regex::Captures| {
+                c[0].chars()
+                    .map(|ch| if ch.is_ascii_digit() { '0' } else { ch })
+                    .collect::<String>()
+            });
+            hashes
+                .replace_all(&line, |c: &regex::Captures| "x".repeat(c[0].len()))
+                .into_owned()
+        };
+        let mut out = String::new();
+        for y in 0..area.height {
+            let text: String = (0..area.width).map(|x| buffer[(x, y)].symbol()).collect();
+            // Die Dauer einer Session hängt an echten Zeitstempeln: Die
+            // Zeile zählt nur als Text, ohne die Dauer.
+            if let Some((head, tail)) = text.split_once(" → ")
+                && let (Some(open), Some(close)) = (tail.find('('), tail.find(')'))
+            {
+                let line = format!("{head} → {}(~){}", &tail[..open], &tail[close + 1..]);
+                out.push_str(&format!("{y:02}|{}|\n", mask(line.trim_end())));
+                continue;
+            }
+            out.push_str(&format!("{y:02}|{}|\n", mask(&text)));
+            let mut x = 0;
+            while x < area.width {
+                let style = buffer[(x, y)].style();
+                let start = x;
+                while x < area.width && buffer[(x, y)].style() == style {
+                    x += 1;
+                }
+                out.push_str(&format!(
+                    "    {start}..{x} fg={:?} bg={:?} +{:?}\n",
+                    style.fg.unwrap_or(ratatui::style::Color::Reset),
+                    style.bg.unwrap_or(ratatui::style::Color::Reset),
+                    style.add_modifier
+                ));
+            }
+        }
+        out
+    }
+
+    fn frame_of(app: &App, theme: &Theme, width: u16, height: u16) -> String {
+        let mut terminal = Terminal::new(TestBackend::new(width, height)).expect("terminal");
+        let now = Local.with_ymd_and_hms(2030, 1, 1, 12, 0, 0).unwrap();
+        terminal.draw(|f| draw(f, app, theme, now)).expect("draw");
+        dump(terminal.backend().buffer())
+    }
+
+    /// Hält die Frist an: der Countdown zählt sonst mit der echten Uhr.
+    fn freeze(app: &mut App) {
+        app.approvals_at = std::time::Instant::now() + std::time::Duration::from_secs(3600);
+    }
+
+    /// Die Szenen, die jedes Theme zeichnen können muss.
+    fn scenes() -> Vec<(&'static str, App, u16, u16)> {
+        let answers = || {
+            vec![
+                answer("apr-9 approved via chat · Bash · HEDGE-SHELL-003"),
+                answer("apr-8 rejected via control api · Edit · no-billing"),
+                answer("apr-7 timed out after 5m · Bash · HEDGE-SHELL-004"),
+            ]
+        };
+        let waiting = |mut app: App| {
+            app.on_control(Ok(vec![approval("apr-1", "bbbb2222")]), None);
+            freeze(&mut app);
+            app
+        };
+        let on = |mut app: App, keys: &[KeyCode]| {
+            for key in keys {
+                press(&mut app, *key);
+            }
+            app
+        };
+        vec![
+            ("overview", app(), 140, 32),
+            ("overview_waiting", waiting(app()), 140, 32),
+            ("overview_narrow", waiting(app()), 80, 24),
+            (
+                "overview_confirm",
+                on(waiting(app()), &[KeyCode::Char('a')]),
+                140,
+                32,
+            ),
+            (
+                "live",
+                on(app(), &[KeyCode::Char('2'), KeyCode::Char('n')]),
+                200,
+                40,
+            ),
+            ("live_session", on(app(), &[KeyCode::Enter]), 170, 40),
+            (
+                "approvals",
+                waiting(on(app_of(answers()), &[KeyCode::Char('3')])),
+                150,
+                40,
+            ),
+            (
+                "approvals_empty",
+                on(app_of(answers()), &[KeyCode::Char('3')]),
+                150,
+                40,
+            ),
+            (
+                "permissions",
+                waiting(on(app_of(answers()), &[KeyCode::Char('4')])),
+                170,
+                36,
+            ),
+            ("help", on(app(), &[KeyCode::Char('?')]), 140, 32),
+        ]
+    }
+
+    /// Vergleicht mit der abgelegten Aufnahme; `HEDGE_UPDATE_SNAPSHOTS=1`
+    /// schreibt sie neu.
+    fn check_snapshot(dir: &str, name: &str, got: &str) {
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("src/tui/snapshots")
+            .join(dir)
+            .join(format!("{name}.snap"));
+        if std::env::var_os("HEDGE_UPDATE_SNAPSHOTS").is_some() {
+            std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+            std::fs::write(&path, got).unwrap();
+            return;
+        }
+        let want = std::fs::read_to_string(&path).unwrap_or_else(|e| {
+            panic!(
+                "{}: {e} – run with HEDGE_UPDATE_SNAPSHOTS=1",
+                path.display()
+            )
+        });
+        if want != got {
+            let line = want
+                .lines()
+                .zip(got.lines())
+                .position(|(a, b)| a != b)
+                .unwrap_or(0);
+            panic!(
+                "{dir}/{name} differs from its snapshot at line {}:\n want {}\n  got {}",
+                line + 1,
+                want.lines().nth(line).unwrap_or(""),
+                got.lines().nth(line).unwrap_or("")
+            );
+        }
+    }
+
+    #[test]
+    fn doering_night_looks_exactly_as_recorded() {
+        for (name, app, w, h) in scenes() {
+            check_snapshot(
+                "doering-night",
+                name,
+                &frame_of(&app, &Theme::new(Depth::True), w, h),
+            );
+        }
+        let (_, app, w, h) = scenes().swap_remove(1);
+        for (name, depth) in [
+            ("overview_waiting_ansi256", Depth::Ansi256),
+            ("overview_waiting_ansi16", Depth::Ansi16),
+            ("overview_waiting_mono", Depth::Mono),
+        ] {
+            check_snapshot(
+                "doering-night",
+                name,
+                &frame_of(&app, &Theme::new(depth), w, h),
+            );
+        }
+    }
+
     #[test]
     fn wrap_breaks_at_spaces_cuts_long_words_and_marks_what_is_left_out() {
         assert_eq!(wrap("one two three", 9, 5), vec!["one two", "three"]);
@@ -2412,6 +2788,885 @@ mod tests {
                 for (w, h) in [(72, 14), (80, 24), (100, 30), (124, 40), (250, 70), (10, 3)] {
                     let screen = render(&app, depth, w, h);
                     assert_eq!(screen.lines().count(), h as usize);
+                }
+            }
+        }
+    }
+    // ---------- Signature ----------
+
+    use crate::ui::{Density, Prefs, ThemeId};
+    use ratatui::buffer::Buffer;
+    use ratatui::style::Color;
+
+    const BACKGROUND: Color = Color::Rgb(0x14, 0x14, 0x26);
+    const SURFACE: Color = Color::Rgb(0x23, 0x23, 0x3B);
+    const RAISED: Color = Color::Rgb(0x30, 0x27, 0x40);
+    const SELECTION: Color = Color::Rgb(0x3C, 0x30, 0x50);
+    const BORDER: Color = Color::Rgb(0x49, 0x3A, 0x59);
+    const INK: Color = Color::Rgb(0xFF, 0xF0, 0xD8);
+    const MUTED: Color = Color::Rgb(0xC9, 0xBD, 0xD0);
+    const DIM: Color = Color::Rgb(0x91, 0x84, 0x9F);
+    const PINK: Color = Color::Rgb(0xFF, 0x4F, 0xA3);
+    const VIOLET: Color = Color::Rgb(0xA7, 0x8B, 0xFA);
+    const SUCCESS: Color = Color::Rgb(0x6E, 0xE7, 0xA0);
+    const WARNING: Color = Color::Rgb(0xFF, 0xBF, 0x69);
+    const DANGER: Color = Color::Rgb(0xF8, 0x71, 0x71);
+
+    fn signature(depth: Depth) -> Theme {
+        Theme::build(ThemeId::Signature, depth, Prefs::default())
+    }
+
+    fn signature_with(prefs: Prefs) -> Theme {
+        Theme::build(ThemeId::Signature, Depth::True, prefs)
+    }
+
+    fn buffer_of(app: &App, theme: &Theme, width: u16, height: u16) -> Buffer {
+        let mut terminal = Terminal::new(TestBackend::new(width, height)).expect("terminal");
+        let now = Local.with_ymd_and_hms(2030, 1, 1, 12, 0, 0).unwrap();
+        terminal.draw(|f| draw(f, app, theme, now)).expect("draw");
+        terminal.backend().buffer().clone()
+    }
+
+    fn text_of(buffer: &Buffer) -> String {
+        let area = buffer.area;
+        (0..area.height)
+            .map(|y| {
+                (0..area.width)
+                    .map(|x| buffer[(x, y)].symbol())
+                    .collect::<String>()
+            })
+            .collect::<Vec<_>>()
+            .join("\n")
+    }
+
+    /// Die Zelle, an der `needle` zum ersten Mal beginnt.
+    fn find(buffer: &Buffer, needle: &str) -> (u16, u16) {
+        for (y, line) in text_of(buffer).lines().enumerate() {
+            if let Some(at) = line.find(needle) {
+                return (line[..at].chars().count() as u16, y as u16);
+            }
+        }
+        panic!("{needle:?} is not on screen:\n{}", text_of(buffer));
+    }
+
+    /// Vordergrund, Hintergrund und Auszeichnung des ersten Zeichens von `needle`.
+    fn look(buffer: &Buffer, needle: &str) -> (Color, Color, Modifier) {
+        let (x, y) = find(buffer, needle);
+        // Ein führendes Leerzeichen zählt nicht als Schrift.
+        let x = x + needle.chars().take_while(|c| *c == ' ').count() as u16;
+        let cell = &buffer[(x, y)];
+        (cell.fg, cell.bg, cell.modifier)
+    }
+
+    fn waiting_app() -> App {
+        let mut app = app();
+        app.on_control(Ok(vec![approval("apr-1", "bbbb2222")]), None);
+        freeze(&mut app);
+        app.toast = None;
+        app
+    }
+
+    #[test]
+    fn signature_has_its_own_layout_not_only_other_colors() {
+        let app = waiting_app();
+        let screen = text_of(&buffer_of(&app, &signature(Depth::True), 140, 44));
+        has(
+            &screen,
+            &[
+                "HEDGE",
+                "╱╱ YOUR AI. YOUR RULES.",
+                " 01 OVERVIEW   02 LIVE   03 APPROVALS [1]   04 PERMISSIONS ",
+                "● PROXY LIVE",
+                "✓ CHAIN VERIFIED · 4 records",
+                "╱╱ ACTION REQUIRED",
+                "01 PENDING",
+                "git push --force origin main",
+                "HEDGE-SHELL-003 · expires in 4:12",
+                "[a] APPROVE   [d] DENY",
+                "╱╱ ACTIVE SESSIONS ──",
+                "2 sessions · 0 active",
+                "╱╱ LIVE ACTIVITY ──",
+                "STAY IN CONTROL.",
+            ],
+        );
+        // Die Zähler der Übersicht bleiben alle da – als Karten.
+        for label in [
+            "REQUESTS",
+            "BLOCKED",
+            "HELD",
+            "FLAGGED",
+            "NEW FINDINGS",
+            "TOKENS TODAY",
+        ] {
+            assert!(screen.contains(label), "{label}\n{screen}");
+        }
+        // Und die Spalten der Sessions.
+        has(&screen, &["SESSION", "STATE", "REQS", "WITNESS", "✓ chain"]);
+        // Doering Night sieht auf denselben Daten anders aus.
+        let night = render(&app, Depth::True, 140, 44);
+        assert!(night.contains("H E D G E"));
+        assert!(!night.contains("╱╱"));
+        assert!(!screen.contains("H E D G E"));
+        assert!(!screen.contains("WAITING FOR YOU"));
+    }
+
+    /// Die Tabelle „Exact component styling“, geprüft an gezeichneten Zellen.
+    #[test]
+    fn signature_cells_carry_the_exact_truecolor_values() {
+        let app = waiting_app();
+        let b = buffer_of(&app, &signature(Depth::True), 140, 44);
+
+        // Bühne und Fußzeile.
+        assert_eq!((b[(0, 0)].fg, b[(0, 0)].bg), (INK, BACKGROUND));
+        let (fg, bg, _) = look(&b, "select");
+        assert_eq!((fg, bg), (MUTED, BACKGROUND));
+        // Wortmarke und Slogans.
+        let (fg, bg, modifier) = look(&b, "HEDGE");
+        assert_eq!((fg, bg), (INK, BACKGROUND));
+        assert!(modifier.contains(Modifier::BOLD));
+        assert_eq!(look(&b, "╱╱ YOUR AI. YOUR RULES.").0, PINK);
+        assert_eq!(look(&b, "STAY IN CONTROL.").0, PINK);
+        // Navigation.
+        let (fg, bg, _) = look(&b, " 01 OVERVIEW ");
+        assert_eq!((fg, bg), (BACKGROUND, INK));
+        let (fg, bg, _) = look(&b, " 02 LIVE ");
+        assert_eq!((fg, bg), (MUTED, SURFACE));
+        // Überschriften und die Linie dahinter.
+        let (fg, bg, modifier) = look(&b, "╱╱ ACTIVE SESSIONS");
+        assert_eq!((fg, bg), (PINK, BACKGROUND));
+        assert!(modifier.contains(Modifier::BOLD));
+        assert_eq!(look(&b, "╱╱ LIVE ACTIVITY").0, PINK);
+        let (x, y) = find(&b, "╱╱ LIVE ACTIVITY");
+        assert_eq!(b[(x + 18, y)].symbol(), "─");
+        assert_eq!(b[(x + 18, y)].fg, BORDER);
+        // Kennzahlen: Beschriftung leise, Wert in Tinte, beide auf der Fläche.
+        let (fg, bg, _) = look(&b, "REQUESTS");
+        assert_eq!((fg, bg), (MUTED, SURFACE));
+        let (x, y) = find(&b, "REQUESTS");
+        let value = &b[(x, y + 1)];
+        assert_eq!(value.symbol(), "4");
+        assert_eq!((value.fg, value.bg), (INK, SURFACE));
+        assert!(value.modifier.contains(Modifier::BOLD));
+        // Gewählte Zeile: Tinte auf SELECTION, davor die pinke Marke.
+        let (x, y) = find(&b, "▌bbbb2222");
+        assert_eq!(b[(x, y)].fg, PINK);
+        assert_eq!((b[(x + 1, y)].fg, b[(x + 1, y)].bg), (INK, SELECTION));
+        // Die nächste Zeile liegt auf dem Wechselgrund, das Panel auf SURFACE.
+        let (x, y) = find(&b, "aaaa1111");
+        assert_eq!((b[(x, y)].fg, b[(x, y)].bg), (INK, RAISED));
+        assert_eq!(b[(x, y - 2)].bg, SURFACE);
+        // Zeitstempel treten zurück.
+        let (x, y) = find(&b, "╱╱ LIVE ACTIVITY");
+        assert_eq!(b[(x + 2, y + 1)].fg, DIM);
+        // Freigabe: Amber-Rand auf erhöhter Fläche, Befehl in Tinte.
+        let (x, y) = find(&b, "┌");
+        assert_eq!((b[(x, y)].fg, b[(x, y)].bg), (WARNING, RAISED));
+        let (fg, bg, modifier) = look(&b, " HOLD ");
+        assert_eq!((fg, bg), (WARNING, RAISED));
+        assert!(modifier.contains(Modifier::BOLD));
+        let (fg, bg, _) = look(&b, "git push --force origin main");
+        assert_eq!((fg, bg), (INK, RAISED));
+        assert_eq!(look(&b, "HEDGE-SHELL-003 · expires").0, MUTED);
+        // Zustände.
+        assert_eq!(look(&b, "● PROXY LIVE").0, SUCCESS);
+        assert_eq!(look(&b, "✓ CHAIN VERIFIED").0, SUCCESS);
+        assert_eq!(look(&b, "STOP").0, DANGER);
+        assert_eq!(look(&b, "01 PENDING").0, WARNING);
+    }
+
+    #[test]
+    fn approve_and_deny_are_equally_prominent() {
+        let mut app = waiting_app();
+        for (width, height) in [(140, 44), (140, 32)] {
+            let b = buffer_of(&app, &signature(Depth::True), width, height);
+            let (a_fg, a_bg, a_mod) = look(&b, "[a] APPROVE");
+            let (d_fg, d_bg, d_mod) = look(&b, "[d] DENY");
+            assert_eq!((a_fg, d_fg), (SUCCESS, DANGER));
+            // Gleicher Grund, gleiche Auszeichnung, gleiche Zeile.
+            assert_eq!(a_bg, d_bg);
+            assert_eq!(a_mod, d_mod);
+            assert!(a_mod.contains(Modifier::BOLD));
+            assert_eq!(find(&b, "[a] APPROVE").1, find(&b, "[d] DENY").1);
+        }
+        // Auch als Karte im Reiter Approvals.
+        press(&mut app, KeyCode::Char('3'));
+        let b = buffer_of(&app, &signature(Depth::True), 140, 44);
+        assert_eq!(look(&b, "[a] APPROVE").0, SUCCESS);
+        assert_eq!(look(&b, "[d] DENY").0, DANGER);
+        assert_eq!(look(&b, "[a] APPROVE").2, look(&b, "[d] DENY").2);
+        assert_eq!(find(&b, "[a] APPROVE").1, find(&b, "[d] DENY").1);
+        // Die Karte: Amber-Rand, erhöhte Fläche, Befehle zum Abtippen violett.
+        let (x, y) = find(&b, "┌");
+        assert_eq!((b[(x, y)].fg, b[(x, y)].bg), (WARNING, RAISED));
+        assert_eq!(look(&b, "Rule").0, MUTED);
+        assert_eq!(look(&b, "hedge approve apr-1").0, VIOLET);
+        assert_eq!(look(&b, "hedge deny apr-1").0, VIOLET);
+    }
+
+    #[test]
+    fn signature_approvals_keep_everything_the_card_showed_before() {
+        let mut app = app_of(vec![
+            answer("apr-9 approved via chat · Bash · HEDGE-SHELL-003"),
+            answer("apr-8 rejected via control api · Edit · no-billing"),
+            answer("apr-7 timed out after 5m · Bash · HEDGE-SHELL-004"),
+        ]);
+        press(&mut app, KeyCode::Char('3'));
+        app.on_control(Ok(vec![approval("apr-1", "bbbb2222")]), None);
+        freeze(&mut app);
+        let b = buffer_of(&app, &signature(Depth::True), 150, 44);
+        let screen = text_of(&b);
+        has(
+            &screen,
+            &[
+                "╱╱ ACTION REQUIRED",
+                "01 PENDING · 3 answered",
+                "An answer binds to the exact call",
+                " HOLD   Bash",
+                "git push --force origin main",
+                "Rule       HEDGE-SHELL-003",
+                "Session    bbbb2222 · claude-sonnet-4-5 · asked",
+                "Expires    12:04:12 (in 4:12) · asked in the agent session · or reply `approve apr-1` there",
+                "Reason     force push rewrites remote history",
+                "Approval   apr-1 · hedge approve apr-1 · hedge deny apr-1",
+                "[a] APPROVE",
+                "[d] DENY",
+                "╱╱ ANSWERED",
+                "EXPIRED   Bash",
+                "expired before anyone answered · HEDGE-SHELL-004",
+                "REJECTED  Edit",
+                "APPROVED  Bash",
+                "via chat · HEDGE-SHELL-003 · session bbbb2222",
+            ],
+        );
+        // Die Leiste oben wiederholt die Karte nicht.
+        assert_eq!(screen.matches("git push --force origin main").count(), 2);
+        assert_eq!(screen.matches("[a] APPROVE").count(), 1);
+        assert_eq!(look(&b, "APPROVED  Bash").0, SUCCESS);
+        assert_eq!(look(&b, "REJECTED  Edit").0, DANGER);
+        assert_eq!(look(&b, "EXPIRED   Bash").0, DANGER);
+
+        // Wird es eng, bleiben Befehl und Tasten – die Erklärung weicht.
+        let small = text_of(&buffer_of(&app, &signature(Depth::True), 80, 16));
+        has(
+            &small,
+            &["git push --force origin main", "[a] APPROVE", "[d] DENY"],
+        );
+        assert!(!small.contains("An answer binds"));
+    }
+
+    #[test]
+    fn a_theme_never_changes_what_a_key_does() {
+        // Dieselben Tasten, dieselbe Rückfrage, dieselbe Aktion – die App
+        // kennt das Theme gar nicht; die Ansicht zeigt nur an.
+        let mut app = waiting_app();
+        assert!(press_for(&mut app, KeyCode::Char('a')).is_none());
+        assert!(matches!(&app.mode, Mode::Confirm(a) if a.id == "apr-1"));
+        for theme in [Theme::new(Depth::True), signature(Depth::True)] {
+            let screen = text_of(&buffer_of(&app, &theme, 140, 44));
+            has(&screen, &["APPROVE?", "git push --force origin main"]);
+        }
+        let screen = text_of(&buffer_of(&app, &signature(Depth::True), 140, 44));
+        has(&screen, &["[y] YES, RUN IT ONCE", "[any other key] CANCEL"]);
+        assert!(!screen.contains("[d] DENY"));
+        // Jede andere Taste bricht ab – nichts wird freigegeben.
+        assert!(press_for(&mut app, KeyCode::Char('x')).is_none());
+        assert_eq!(app.mode, Mode::Normal);
+
+        press_for(&mut app, KeyCode::Char('a'));
+        assert!(matches!(
+            press_for(&mut app, KeyCode::Char('y')),
+            Some(crate::tui::Action::Resolve { id, approve: true }) if id == "apr-1"
+        ));
+        let mut app = waiting_app();
+        assert!(matches!(
+            press_for(&mut app, KeyCode::Char('d')),
+            Some(crate::tui::Action::Resolve { id, approve: false }) if id == "apr-1"
+        ));
+
+        // Im Reiter Approvals fragt die Karte selbst nach.
+        let mut app = waiting_app();
+        press(&mut app, KeyCode::Char('3'));
+        press(&mut app, KeyCode::Char('a'));
+        let screen = text_of(&buffer_of(&app, &signature(Depth::True), 140, 44));
+        has(&screen, &["APPROVE?", "[y] YES, RUN IT ONCE"]);
+        assert_eq!(screen.matches("APPROVE?").count(), 1);
+    }
+
+    fn press_for(app: &mut App, code: KeyCode) -> Option<crate::tui::Action> {
+        app.on_key(KeyEvent::new(code, KeyModifiers::NONE))
+    }
+
+    #[test]
+    fn signature_permissions_use_the_semantic_mapping() {
+        let mut app = app_of(vec![answer(
+            "apr-1 rejected via control api · Bash · HEDGE-SHELL-003",
+        )]);
+        press(&mut app, KeyCode::Char('4'));
+        let b = buffer_of(&app, &signature(Depth::True), 170, 40);
+        has(
+            &text_of(&b),
+            &[
+                "╱╱ SECURITY DECISIONS",
+                "3 decisions · 0 waiting",
+                "DECISION",
+                "OUTCOME",
+                "RULE, IN WORDS",
+                "WHO · WHEN",
+                "the rule decides alone",
+            ],
+        );
+        // Entscheidung, Ausführung und Ausgang bleiben getrennte Spalten.
+        assert_eq!(look(&b, "REJECTED   ").0, DANGER);
+        assert_eq!(look(&b, "BLOCKED   ").0, DANGER);
+        assert_eq!(look(&b, "MASKED · SENT").0, WARNING);
+        assert_eq!(look(&b, "REDACT").0, WARNING);
+        assert_eq!(look(&b, "DENY ").0, DANGER);
+        // Der gewählte Filter sieht aus wie der aktive Reiter.
+        let (fg, bg, _) = look(&b, " ALL 3 ");
+        assert_eq!((fg, bg), (BACKGROUND, INK));
+
+        let mut app = waiting_app();
+        press(&mut app, KeyCode::Char('4'));
+        let b = buffer_of(&app, &signature(Depth::True), 170, 40);
+        let (fg, bg, _) = look(&b, " WAITING   ");
+        assert_eq!((fg, bg), (BACKGROUND, WARNING));
+
+        let mut app = app_of(vec![answer(
+            "apr-1 approved via chat · Bash · HEDGE-SHELL-003",
+        )]);
+        press(&mut app, KeyCode::Char('4'));
+        let b = buffer_of(&app, &signature(Depth::True), 170, 40);
+        // „Approved“ steht nur da, weil die Antwort im Witness steht – und
+        // „ran“ nur, wenn der Aufruf danach wirklich lief.
+        assert_eq!(look(&b, "APPROVED   ").0, SUCCESS);
+        assert!(!text_of(&b).contains("APPROVED · RAN"));
+    }
+
+    #[test]
+    fn signature_live_is_a_console_with_restrained_color() {
+        let mut app = app();
+        press(&mut app, KeyCode::Char('2'));
+        press(&mut app, KeyCode::Char('n'));
+        let b = buffer_of(&app, &signature(Depth::True), 200, 44);
+        has(
+            &text_of(&b),
+            &[
+                "╱╱ SESSIONS",
+                "▌all sessions  2",
+                "╱╱ TOOL MIX",
+                "╱╱ EVENT TIMELINE  All  Alerts  Decisions  Approvals",
+                "EVT    TOOL      TARGET / TEXT",
+                "HOLD   Bash      git push --force origin main · HEDGE-SHELL-003",
+                "╱╱ EVENT DETAIL",
+                "CALL       Bash",
+                "RULE       HEDGE-SHELL-003 force push",
+                "SIGNED BY",
+                "╱╱ POLICY",
+                "DENIED     1",
+            ],
+        );
+        assert_eq!(look(&b, "╱╱ EVENT TIMELINE").0, PINK);
+        // Gewähltes Ereignis: SELECTION; sein Status in der Farbe der Bedeutung.
+        let (x, y) = find(&b, "HOLD   Bash");
+        assert_eq!(b[(x, y)].bg, SELECTION);
+        assert_eq!(b[(x, y)].fg, WARNING);
+        assert_eq!(b[(x + 7, y)].fg, INK);
+        assert_eq!(look(&b, "DENY   Read").0, DANGER);
+        // Nicht alles ist bunt: „MODEL“ und Schlüssel sind Nebeninformation.
+        assert_eq!(look(&b, "MODEL  ").0, MUTED);
+        assert_eq!(look(&b, "SIGNED BY").0, MUTED);
+        assert_eq!(look(&b, "TIME ").0, MUTED);
+        // Zeiten im Band treten zurück.
+        let (x, y) = find(&b, "MODEL  ");
+        let time_x = (0..x).find(|i| b[(*i, y)].symbol().chars().all(|c| c.is_ascii_digit()));
+        assert_eq!(b[(time_x.expect("a time"), y)].fg, DIM);
+
+        // Schmal bleibt das Band; Liste und Detail weichen.
+        let narrow = text_of(&buffer_of(&app, &signature(Depth::True), 90, 30));
+        has(&narrow, &["╱╱ EVENT TIMELINE", "HOLD   Bash"]);
+        assert!(!narrow.contains("TOOL MIX"));
+        assert!(!narrow.contains("EVENT DETAIL"));
+    }
+
+    #[test]
+    fn witness_state_is_shown_as_it_is_never_better() {
+        // Geprüft und in Ordnung.
+        let b = buffer_of(&app(), &signature(Depth::True), 140, 44);
+        has(&text_of(&b), &["✓ CHAIN VERIFIED · 4 records", "✓ chain"]);
+
+        // Ohne öffentlichen Schlüssel ist nichts geprüft: kein Haken.
+        let (_dir, entries, _key) = chain(vec![request("aaaa1111")]);
+        let mut unchecked = App::new(Model::new(None), "http://x".into(), false);
+        unchecked.ingest(entries);
+        let b = buffer_of(&unchecked, &signature(Depth::True), 140, 44);
+        let screen = text_of(&b);
+        has(
+            &screen,
+            &["? CHAIN UNVERIFIED · no public key", "? unknown"],
+        );
+        assert!(!screen.contains("✓ CHAIN"));
+        assert!(!screen.contains("✓ chain"));
+        assert_eq!(look(&b, "? CHAIN UNVERIFIED").0, WARNING);
+
+        // Eine gebrochene Kette ist laut – in jeder Breite.
+        let (_dir, mut entries, key) = chain(vec![request("aaaa1111"), request("aaaa1111")]);
+        entries[1].tokens_out = Some(1);
+        let mut broken = App::new(Model::new(Some(key)), "http://x".into(), false);
+        broken.ingest(entries);
+        let b = buffer_of(&broken, &signature(Depth::True), 140, 44);
+        has(&text_of(&b), &["✗ CHAIN BROKEN", "problems", "✗ broken"]);
+        let (fg, bg, _) = look(&b, " ✗ CHAIN BROKEN");
+        assert_eq!((fg, bg), (BACKGROUND, DANGER));
+        assert!(!text_of(&b).contains("VERIFIED"));
+        let narrow = text_of(&buffer_of(&broken, &signature(Depth::True), 72, 14));
+        has(&narrow, &["✗ CHAIN", "✗ broken"]);
+        press(&mut broken, KeyCode::Enter);
+        has(
+            &text_of(&buffer_of(&broken, &signature(Depth::True), 170, 44)),
+            &["✗ CHAIN BROKEN"],
+        );
+    }
+
+    #[test]
+    fn connection_policy_and_presidio_are_separate_statements() {
+        let mut app = app();
+        app.on_control(
+            Ok(Vec::new()),
+            Some(serde_json::json!({"mode": "block", "presidio": {"state": "ready"}})),
+        );
+        let b = buffer_of(&app, &signature(Depth::True), 140, 44);
+        has(
+            &text_of(&b),
+            &[
+                "● PROXY LIVE",
+                "POLICY BLOCK",
+                "✓ CHAIN VERIFIED",
+                "● PRESIDIO READY",
+            ],
+        );
+        assert_eq!(look(&b, "POLICY").0, MUTED);
+        assert_eq!(look(&b, "BLOCK ").0, INK);
+
+        // Presidio fällt aus: nicht zu übersehen, auch ohne Farbe.
+        app.on_control(
+            Ok(Vec::new()),
+            Some(serde_json::json!({"mode": "block", "presidio": {"state": "unavailable"}})),
+        );
+        let b = buffer_of(&app, &signature(Depth::True), 140, 44);
+        let (fg, bg, _) = look(&b, " ○ PRESIDIO DOWN");
+        assert_eq!((fg, bg), (BACKGROUND, DANGER));
+        assert!(!text_of(&b).contains("PRESIDIO READY"));
+        let mono = buffer_of(&app, &signature(Depth::Mono), 140, 44);
+        assert!(
+            look(&mono, " ○ PRESIDIO DOWN")
+                .2
+                .contains(Modifier::REVERSED)
+        );
+        has(
+            &text_of(&buffer_of(&app, &signature(Depth::True), 100, 20)),
+            &["PRESIDIO DOWN"],
+        );
+        app.on_control(
+            Ok(Vec::new()),
+            Some(serde_json::json!({"presidio": {"state": "starting"}})),
+        );
+        let b = buffer_of(&app, &signature(Depth::True), 140, 44);
+        assert_eq!(look(&b, "◌ PRESIDIO STARTING").0, WARNING);
+        // Kein Modus gemeldet: Dann steht auch keiner da.
+        assert!(!text_of(&b).contains("POLICY "));
+
+        // Der Proxy ist weg: rot, und Approvals sagt, warum.
+        app.on_control(
+            Err("cannot reach hedge at http://127.0.0.1:18765".into()),
+            None,
+        );
+        let b = buffer_of(&app, &signature(Depth::True), 140, 44);
+        assert_eq!(look(&b, "○ PROXY OFFLINE").0, DANGER);
+        press(&mut app, KeyCode::Char('3'));
+        has(
+            &text_of(&buffer_of(&app, &signature(Depth::True), 140, 44)),
+            &["cannot reach hedge at http://127.0.0.1:18765", "00 PENDING"],
+        );
+    }
+
+    #[test]
+    fn branding_can_be_switched_off_without_losing_headings() {
+        let app = waiting_app();
+        let off = signature_with(Prefs {
+            branding: false,
+            ..Prefs::default()
+        });
+        for (w, h) in [(72, 14), (100, 30), (140, 44), (200, 60)] {
+            let screen = text_of(&buffer_of(&app, &off, w, h));
+            for gone in ["HEDGE ", "YOUR AI", "STAY IN CONTROL", "█   █"] {
+                assert!(!screen.contains(gone), "{gone} at {w}×{h}\n{screen}");
+            }
+            has(&screen, &["OVERVIEW", "git push --force origin main"]);
+        }
+        let screen = text_of(&buffer_of(&app, &off, 140, 44));
+        has(
+            &screen,
+            &[
+                "╱╱ ACTION REQUIRED",
+                "╱╱ ACTIVE SESSIONS",
+                "╱╱ LIVE ACTIVITY",
+                "● LIVE",
+                "✓ CHAIN",
+            ],
+        );
+    }
+
+    #[test]
+    fn density_changes_the_air_not_the_content() {
+        let app = waiting_app();
+        let roomy = text_of(&buffer_of(&app, &signature(Depth::True), 140, 44));
+        let tight = text_of(&buffer_of(
+            &app,
+            &signature_with(Prefs {
+                density: Density::Compact,
+                ..Prefs::default()
+            }),
+            140,
+            44,
+        ));
+        let row = |screen: &str, needle: &str| {
+            screen
+                .lines()
+                .position(|l| l.contains(needle))
+                .unwrap_or_else(|| panic!("{needle}\n{screen}"))
+        };
+        // Kompakt rückt alles nach oben.
+        assert!(row(&tight, "REQUESTS") < row(&roomy, "REQUESTS"));
+        assert!(row(&tight, "LIVE ACTIVITY") < row(&roomy, "LIVE ACTIVITY"));
+        for screen in [&roomy, &tight] {
+            has(
+                screen,
+                &[
+                    "git push --force origin main",
+                    "[a] APPROVE   [d] DENY",
+                    "REQUESTS",
+                    "TOKENS TODAY",
+                    "╱╱ ACTIVE SESSIONS",
+                    "╱╱ LIVE ACTIVITY",
+                    "● PROXY LIVE",
+                ],
+            );
+        }
+        // Doering Night: kompakt spart die Leerzeile unter dem Kopf.
+        let night = Theme::build(
+            ThemeId::DoeringNight,
+            Depth::True,
+            Prefs {
+                density: Density::Compact,
+                ..Prefs::default()
+            },
+        );
+        let tight = text_of(&buffer_of(&app, &night, 140, 32));
+        let roomy = render(&app, Depth::True, 140, 32);
+        assert!(row(&tight, "SESSIONS") < row(&roomy, "SESSIONS"));
+        has(&tight, &["TOKENS TODAY", "WAITING FOR YOU 1"]);
+    }
+
+    #[test]
+    fn the_layout_adapts_and_security_information_outlives_decoration() {
+        let app = waiting_app();
+        let sig = signature(Depth::True);
+        // 200×60: die große Wortmarke, große Ziffern, alles.
+        let full = text_of(&buffer_of(&app, &sig, 200, 60));
+        has(
+            &full,
+            &[
+                "█   █  █████  ████   █████  █████",
+                "╱╱ YOUR AI. YOUR RULES.",
+                "━━━━━━",
+                "█▀█",
+                "MODEL",
+                "STARTED",
+            ],
+        );
+        // 120×40 mit wartender Freigabe: die große Wortmarke weicht.
+        let standard = text_of(&buffer_of(&app, &sig, 120, 40));
+        assert!(!standard.contains("█   █"));
+        has(
+            &standard,
+            &["HEDGE", "╱╱ YOUR AI. YOUR RULES.", "01 PENDING"],
+        );
+        // Ohne wartende Freigabe ist dort Platz für sie.
+        let calm = text_of(&buffer_of(&self::app(), &sig, 120, 40));
+        assert!(calm.contains("█   █  █████"));
+
+        // 100×30: kompakt.
+        let compact = text_of(&buffer_of(&app, &sig, 100, 30));
+        has(
+            &compact,
+            &[
+                "HEDGE",
+                " 01 OVERVIEW ",
+                "╱╱ ACTION REQUIRED",
+                "[a] APPROVE",
+            ],
+        );
+        // 80×24 und 72×14: keine Wortmarke-Zeilen, keine Nummern – aber
+        // Verbindung, Kette, der Befehl und die Tasten.
+        for (w, h) in [(80, 24), (72, 14)] {
+            let screen = text_of(&buffer_of(&app, &sig, w, h));
+            has(
+                &screen,
+                &[
+                    " OVERVIEW ",
+                    "APPROVALS [1]",
+                    "● LIVE",
+                    "✓ CHAIN",
+                    "git push --force",
+                    "a approve",
+                    "d deny",
+                    "BLOCKED",
+                    "WITNESS",
+                ],
+            );
+            assert!(!screen.contains("YOUR AI"), "{w}×{h}\n{screen}");
+            assert!(!screen.contains("01 OVERVIEW"));
+        }
+        let tiny = text_of(&buffer_of(&app, &sig, 60, 10));
+        assert!(tiny.contains("needs at least 72×14"));
+    }
+
+    #[test]
+    fn without_unicode_decorations_fall_back_to_ascii() {
+        let app = waiting_app();
+        let ascii = signature_with(Prefs {
+            unicode: false,
+            ..Prefs::default()
+        });
+        let screen = text_of(&buffer_of(&app, &ascii, 140, 44));
+        has(
+            &screen,
+            &[
+                "// YOUR AI. YOUR RULES.",
+                "// ACTION REQUIRED",
+                "// ACTIVE SESSIONS ----",
+                "// LIVE ACTIVITY ----",
+            ],
+        );
+        assert!(!screen.contains('╱'));
+        let full = text_of(&buffer_of(&self::app(), &ascii, 200, 60));
+        has(&full, &["#   #  #####  ####   #####  #####", "====="]);
+        assert!(!full.contains('█'));
+        assert!(!full.contains('━'));
+    }
+
+    #[test]
+    fn fewer_colors_degrade_gracefully() {
+        let app = waiting_app();
+        // 256 Farben: jede Zelle indiziert, nie RGB.
+        let b = buffer_of(&app, &signature(Depth::Ansi256), 140, 44);
+        for cell in b.content() {
+            assert!(!matches!(cell.fg, Color::Rgb(..)), "{cell:?}");
+            assert!(!matches!(cell.bg, Color::Rgb(..)), "{cell:?}");
+        }
+        assert!(matches!(
+            look(&b, "╱╱ ACTIVE SESSIONS").0,
+            Color::Indexed(_)
+        ));
+        assert_ne!(look(&b, "[a] APPROVE").0, look(&b, "[d] DENY").0);
+
+        // 16 Farben: der Hintergrund gehört dem Terminal, Status trägt die
+        // Farben seines Themes.
+        let b = buffer_of(&app, &signature(Depth::Ansi16), 140, 44);
+        assert_eq!(b[(0, 0)].bg, Color::Reset);
+        assert_eq!(look(&b, "[a] APPROVE").0, Color::LightGreen);
+        assert_eq!(look(&b, "[d] DENY").0, Color::LightRed);
+        assert_eq!(look(&b, "● PROXY LIVE").0, Color::LightGreen);
+        let (fg, bg, _) = look(&b, " 01 OVERVIEW ");
+        assert_eq!((fg, bg), (Color::Black, Color::White));
+
+        // Ohne Farbe: nur Text, fett und invertiert – und jede
+        // Entscheidung steht als Wort da.
+        let b = buffer_of(&app, &signature(Depth::Mono), 140, 44);
+        for cell in b.content() {
+            assert_eq!((cell.fg, cell.bg), (Color::Reset, Color::Reset), "{cell:?}");
+        }
+        assert!(look(&b, " 01 OVERVIEW ").2.contains(Modifier::REVERSED));
+        assert!(look(&b, "[a] APPROVE").2.contains(Modifier::BOLD));
+        has(
+            &text_of(&b),
+            &[
+                "[a] APPROVE",
+                "[d] DENY",
+                " HOLD ",
+                "STOP",
+                "REDACT",
+                "✓ CHAIN VERIFIED",
+                "● PROXY LIVE",
+            ],
+        );
+    }
+
+    #[test]
+    fn signature_empty_states_tell_what_to_do() {
+        let mut app = App::new(Model::new(None), "http://127.0.0.1:18765".into(), false);
+        let sig = signature(Depth::True);
+        has(
+            &text_of(&buffer_of(&app, &sig, 140, 44)),
+            &[
+                "turn Hedge on with `hedge on` (other agents: point them at http://127.0.0.1:18765)",
+                "waiting for the first request",
+                "? CHAIN UNVERIFIED",
+                "◌ CONNECTING",
+                "0 sessions · 0 active",
+            ],
+        );
+        press(&mut app, KeyCode::Char('2'));
+        has(
+            &text_of(&buffer_of(&app, &sig, 140, 44)),
+            &["waiting for the first request", "no tool calls yet"],
+        );
+        press(&mut app, KeyCode::Char('3'));
+        has(
+            &text_of(&buffer_of(&app, &sig, 140, 44)),
+            &[
+                "00 PENDING · 0 answered",
+                "asking hedge",
+                "no request has been answered yet",
+            ],
+        );
+        app.on_control(Ok(Vec::new()), None);
+        has(
+            &text_of(&buffer_of(&app, &sig, 140, 44)),
+            &["✓ nothing is waiting for approval"],
+        );
+        press(&mut app, KeyCode::Char('4'));
+        has(
+            &text_of(&buffer_of(&app, &sig, 140, 44)),
+            &["hedge has not had to step in yet"],
+        );
+    }
+
+    #[test]
+    fn a_long_session_list_stays_usable() {
+        let records: Vec<Record> = (0..60).map(|i| request(&format!("sess{i:04}"))).collect();
+        let (_dir, entries, key) = chain(records);
+        let mut app = App::new(Model::new(Some(key)), "http://x".into(), false);
+        app.ingest(entries);
+        for theme in [Theme::new(Depth::True), signature(Depth::True)] {
+            let b = buffer_of(&app, &theme, 140, 44);
+            let screen = text_of(&b);
+            has(&screen, &["60 sessions", "sess0059"]);
+            // Der Live-Strom behält seinen Platz.
+            assert!(screen.contains("LIVE"));
+            assert!(screen.matches("claude-sonnet-4-5").count() > 10);
+        }
+        // Die Auswahl bleibt sichtbar, auch weit unten in der Liste.
+        for _ in 0..45 {
+            press(&mut app, KeyCode::Down);
+        }
+        let b = buffer_of(&app, &signature(Depth::True), 140, 44);
+        let (x, y) = find(&b, "▌sess");
+        assert_eq!(b[(x, y)].fg, PINK);
+        assert_eq!(b[(x + 1, y)].bg, SELECTION);
+        press(&mut app, KeyCode::Char('2'));
+        assert_eq!(
+            text_of(&buffer_of(&app, &signature(Depth::True), 200, 44))
+                .lines()
+                .count(),
+            44
+        );
+    }
+
+    #[test]
+    fn signature_looks_exactly_as_recorded() {
+        for (name, app, w, h) in scenes() {
+            check_snapshot(
+                "signature",
+                name,
+                &frame_of(&app, &signature(Depth::True), w, h),
+            );
+        }
+        let (_, app, _, _) = scenes().swap_remove(1);
+        check_snapshot(
+            "signature",
+            "overview_full",
+            &frame_of(&app, &signature(Depth::True), 200, 60),
+        );
+        for (name, depth) in [
+            ("overview_waiting_ansi256", Depth::Ansi256),
+            ("overview_waiting_ansi16", Depth::Ansi16),
+            ("overview_waiting_mono", Depth::Mono),
+        ] {
+            check_snapshot(
+                "signature",
+                name,
+                &frame_of(&app, &signature(depth), 140, 32),
+            );
+        }
+    }
+
+    #[test]
+    fn every_theme_renders_every_view_at_every_depth_size_and_preference() {
+        let mut app = app_of(vec![answer(
+            "apr-9 approved via chat · Bash · HEDGE-SHELL-003",
+        )]);
+        app.on_control(
+            Ok(vec![
+                approval("apr-1", "bbbb2222"),
+                approval("apr-2", "aaaa1111"),
+            ]),
+            Some(serde_json::json!({"mode": "block", "presidio": {"state": "unavailable"}})),
+        );
+        let keys = [
+            KeyCode::Char('?'),
+            KeyCode::Esc,
+            KeyCode::Enter,
+            KeyCode::Char('n'),
+            KeyCode::Esc,
+            KeyCode::Char('2'),
+            KeyCode::Char('f'),
+            KeyCode::Char('/'),
+            KeyCode::Char('x'),
+            KeyCode::Enter,
+            KeyCode::Esc,
+            KeyCode::Char('3'),
+            KeyCode::Down,
+            KeyCode::Char('a'),
+            KeyCode::Esc,
+            KeyCode::Char('4'),
+            KeyCode::Right,
+            KeyCode::End,
+            KeyCode::Char('1'),
+        ];
+        let sizes = [
+            (72, 14),
+            (80, 24),
+            (100, 30),
+            (120, 40),
+            (160, 50),
+            (200, 60),
+            (10, 3),
+        ];
+        let mut themes = Vec::new();
+        for id in ThemeId::ALL {
+            for depth in [Depth::True, Depth::Ansi256, Depth::Ansi16, Depth::Mono] {
+                for density in [Density::Comfortable, Density::Compact] {
+                    for (branding, unicode) in [(true, true), (false, false)] {
+                        themes.push(Theme::build(
+                            id,
+                            depth,
+                            Prefs {
+                                branding,
+                                density,
+                                unicode,
+                            },
+                        ));
+                    }
+                }
+            }
+        }
+        for key in keys {
+            press(&mut app, key);
+            for theme in &themes {
+                for (w, h) in sizes {
+                    let b = buffer_of(&app, theme, w, h);
+                    assert_eq!(text_of(&b).lines().count(), h as usize);
                 }
             }
         }

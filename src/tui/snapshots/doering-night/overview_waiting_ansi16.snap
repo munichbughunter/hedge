@@ -1,0 +1,309 @@
+00| H E D G E   OVERVIEW   LIVE   APPROVALS 1   PERMISSIONS                            WAITING FOR YOU 1   ● LIVE  CHAIN ✓ 4 records  00:00:00 |
+    0..1 fg=Reset bg=Reset +NONE
+    1..5 fg=LightBlue bg=Reset +BOLD
+    5..9 fg=LightMagenta bg=Reset +BOLD
+    9..11 fg=Magenta bg=Reset +BOLD
+    11..13 fg=Reset bg=Reset +NONE
+    13..21 fg=Reset bg=Reset +BOLD | UNDERLINED
+    21..24 fg=Reset bg=Reset +NONE
+    24..28 fg=Gray bg=Reset +NONE
+    28..31 fg=Reset bg=Reset +NONE
+    31..40 fg=Gray bg=Reset +NONE
+    40..42 fg=Yellow bg=Reset +BOLD
+    42..45 fg=Reset bg=Reset +NONE
+    45..56 fg=Gray bg=Reset +NONE
+    56..83 fg=Reset bg=Reset +NONE
+    83..102 fg=Black bg=Yellow +BOLD
+    102..104 fg=Reset bg=Reset +NONE
+    104..110 fg=LightGreen bg=Reset +BOLD
+    110..112 fg=Reset bg=Reset +NONE
+    112..129 fg=LightGreen bg=Reset +NONE
+    129..131 fg=Reset bg=Reset +NONE
+    131..139 fg=Gray bg=Reset +NONE
+    139..140 fg=Reset bg=Reset +NONE
+01|                                                                                                                                            |
+    0..140 fg=Reset bg=Reset +NONE
+02| ┌────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐ |
+    0..1 fg=Reset bg=Reset +NONE
+    1..139 fg=Yellow bg=Reset +NONE
+    139..140 fg=Reset bg=Reset +NONE
+03| │ HOLD   Bash · bbbb2222 · git push --force origin main   expires in 4:12 · HEDGE-SHELL-003 · force push rewrites rem… a approve  d deny │ |
+    0..1 fg=Reset bg=Reset +NONE
+    1..2 fg=Yellow bg=Reset +NONE
+    2..8 fg=Black bg=Yellow +BOLD
+    8..10 fg=Reset bg=Reset +NONE
+    10..14 fg=LightMagenta bg=Reset +BOLD
+    14..28 fg=Gray bg=Reset +NONE
+    28..56 fg=Reset bg=Reset +BOLD
+    56..119 fg=Gray bg=Reset +NONE
+    119..120 fg=Reset bg=Reset +NONE
+    120..121 fg=LightGreen bg=Reset +BOLD
+    121..131 fg=Reset bg=Reset +NONE
+    131..132 fg=LightRed bg=Reset +BOLD
+    132..138 fg=Reset bg=Reset +NONE
+    138..139 fg=Yellow bg=Reset +NONE
+    139..140 fg=Reset bg=Reset +NONE
+04| └────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘ |
+    0..1 fg=Reset bg=Reset +NONE
+    1..139 fg=Yellow bg=Reset +NONE
+    139..140 fg=Reset bg=Reset +NONE
+05| ┌ SESSIONS ─────────────────────────────────────────────────────────────────────────────────────────────────────── 2 sessions · 0 active ┐ |
+    0..1 fg=Reset bg=Reset +NONE
+    1..2 fg=DarkGray bg=Reset +NONE
+    2..12 fg=LightMagenta bg=Reset +BOLD
+    12..115 fg=DarkGray bg=Reset +NONE
+    115..138 fg=Gray bg=Reset +NONE
+    138..139 fg=DarkGray bg=Reset +NONE
+    139..140 fg=Reset bg=Reset +NONE
+06| │ SESSION     MODEL                           STARTED      STATE      REQS  TOOLS  BLOCKED   HELD  FLAGGED  FINDINGS    TOKENS  WITNESS  │ |
+    0..1 fg=Reset bg=Reset +NONE
+    1..2 fg=DarkGray bg=Reset +NONE
+    2..3 fg=Reset bg=Reset +NONE
+    3..10 fg=Gray bg=Reset +NONE
+    10..15 fg=Reset bg=Reset +NONE
+    15..20 fg=Gray bg=Reset +NONE
+    20..47 fg=Reset bg=Reset +NONE
+    47..54 fg=Gray bg=Reset +NONE
+    54..60 fg=Reset bg=Reset +NONE
+    60..65 fg=Gray bg=Reset +NONE
+    65..71 fg=Reset bg=Reset +NONE
+    71..75 fg=Gray bg=Reset +NONE
+    75..77 fg=Reset bg=Reset +NONE
+    77..82 fg=Gray bg=Reset +NONE
+    82..84 fg=Reset bg=Reset +NONE
+    84..91 fg=Gray bg=Reset +NONE
+    91..94 fg=Reset bg=Reset +NONE
+    94..98 fg=Gray bg=Reset +NONE
+    98..100 fg=Reset bg=Reset +NONE
+    100..107 fg=Gray bg=Reset +NONE
+    107..109 fg=Reset bg=Reset +NONE
+    109..117 fg=Gray bg=Reset +NONE
+    117..121 fg=Reset bg=Reset +NONE
+    121..127 fg=Gray bg=Reset +NONE
+    127..129 fg=Reset bg=Reset +NONE
+    129..136 fg=Gray bg=Reset +NONE
+    136..138 fg=Reset bg=Reset +NONE
+    138..139 fg=DarkGray bg=Reset +NONE
+    139..140 fg=Reset bg=Reset +NONE
+07| │▌bbbb2222    claude-sonnet-4-5               00-00 00:00  ○ idle        3      2        1      1        0         1      3.6k   HOLD    │ |
+    0..1 fg=Reset bg=Reset +NONE
+    1..2 fg=DarkGray bg=Reset +NONE
+    2..3 fg=LightMagenta bg=DarkGray +BOLD
+    3..11 fg=Reset bg=DarkGray +NONE
+    11..15 fg=White bg=DarkGray +NONE
+    15..32 fg=LightMagenta bg=DarkGray +NONE
+    32..47 fg=White bg=DarkGray +NONE
+    47..58 fg=Gray bg=DarkGray +NONE
+    58..60 fg=White bg=DarkGray +NONE
+    60..66 fg=DarkGray bg=DarkGray +NONE
+    66..74 fg=White bg=DarkGray +NONE
+    74..75 fg=Reset bg=DarkGray +NONE
+    75..81 fg=White bg=DarkGray +NONE
+    81..82 fg=Reset bg=DarkGray +NONE
+    82..90 fg=White bg=DarkGray +NONE
+    90..91 fg=LightRed bg=DarkGray +BOLD
+    91..97 fg=White bg=DarkGray +NONE
+    97..98 fg=Yellow bg=DarkGray +BOLD
+    98..106 fg=White bg=DarkGray +NONE
+    106..107 fg=DarkGray bg=DarkGray +NONE
+    107..116 fg=White bg=DarkGray +NONE
+    116..117 fg=LightMagenta bg=DarkGray +BOLD
+    117..123 fg=White bg=DarkGray +NONE
+    123..127 fg=Gray bg=DarkGray +NONE
+    127..129 fg=White bg=DarkGray +NONE
+    129..135 fg=Black bg=Yellow +BOLD
+    135..138 fg=White bg=DarkGray +NONE
+    138..139 fg=DarkGray bg=Reset +NONE
+    139..140 fg=Reset bg=Reset +NONE
+08| │ aaaa1111    claude-sonnet-4-5               00-00 00:00  ○ idle        1      0        0      0        0         0      1.2k  ✓ chain  │ |
+    0..1 fg=Reset bg=Reset +NONE
+    1..2 fg=DarkGray bg=Reset +NONE
+    2..15 fg=Reset bg=Reset +NONE
+    15..32 fg=LightMagenta bg=Reset +NONE
+    32..47 fg=Reset bg=Reset +NONE
+    47..58 fg=Gray bg=Reset +NONE
+    58..60 fg=Reset bg=Reset +NONE
+    60..66 fg=DarkGray bg=Reset +NONE
+    66..90 fg=Reset bg=Reset +NONE
+    90..91 fg=DarkGray bg=Reset +NONE
+    91..97 fg=Reset bg=Reset +NONE
+    97..98 fg=DarkGray bg=Reset +NONE
+    98..106 fg=Reset bg=Reset +NONE
+    106..107 fg=DarkGray bg=Reset +NONE
+    107..116 fg=Reset bg=Reset +NONE
+    116..117 fg=DarkGray bg=Reset +NONE
+    117..123 fg=Reset bg=Reset +NONE
+    123..127 fg=Gray bg=Reset +NONE
+    127..129 fg=Reset bg=Reset +NONE
+    129..136 fg=LightGreen bg=Reset +NONE
+    136..138 fg=Reset bg=Reset +NONE
+    138..139 fg=DarkGray bg=Reset +NONE
+    139..140 fg=Reset bg=Reset +NONE
+09| │                                                                                                                                        │ |
+    0..1 fg=Reset bg=Reset +NONE
+    1..2 fg=DarkGray bg=Reset +NONE
+    2..138 fg=Reset bg=Reset +NONE
+    138..139 fg=DarkGray bg=Reset +NONE
+    139..140 fg=Reset bg=Reset +NONE
+10| │ REQUESTS        BLOCKED         HELD            FLAGGED         NEW FINDINGS    TOKENS TODAY                                           │ |
+    0..1 fg=Reset bg=Reset +NONE
+    1..2 fg=DarkGray bg=Reset +NONE
+    2..3 fg=Reset bg=Reset +NONE
+    3..99 fg=Gray bg=Reset +NONE
+    99..138 fg=Reset bg=Reset +NONE
+    138..139 fg=DarkGray bg=Reset +NONE
+    139..140 fg=Reset bg=Reset +NONE
+11| │ 4               1               1               0               1               0                                                      │ |
+    0..1 fg=Reset bg=Reset +NONE
+    1..2 fg=DarkGray bg=Reset +NONE
+    2..3 fg=Reset bg=Reset +NONE
+    3..19 fg=Reset bg=Reset +BOLD
+    19..35 fg=LightRed bg=Reset +BOLD
+    35..51 fg=Yellow bg=Reset +BOLD
+    51..67 fg=DarkGray bg=Reset +BOLD
+    67..83 fg=LightMagenta bg=Reset +BOLD
+    83..84 fg=Reset bg=Reset +BOLD
+    84..138 fg=Reset bg=Reset +NONE
+    138..139 fg=DarkGray bg=Reset +NONE
+    139..140 fg=Reset bg=Reset +NONE
+12| └────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘ |
+    0..1 fg=Reset bg=Reset +NONE
+    1..139 fg=DarkGray bg=Reset +NONE
+    139..140 fg=Reset bg=Reset +NONE
+13| ┌ LIVE ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── newest first ┐ |
+    0..1 fg=Reset bg=Reset +NONE
+    1..2 fg=DarkGray bg=Reset +NONE
+    2..8 fg=LightMagenta bg=Reset +BOLD
+    8..124 fg=DarkGray bg=Reset +NONE
+    124..138 fg=Gray bg=Reset +NONE
+    138..139 fg=DarkGray bg=Reset +NONE
+    139..140 fg=Reset bg=Reset +NONE
+14| │ 00-00 00:00  bbbb2222   HOLD   Bash                  git push --force origin main                               HEDGE-SHELL-003 · apr-1│ |
+    0..1 fg=Reset bg=Reset +NONE
+    1..2 fg=DarkGray bg=Reset +NONE
+    2..16 fg=Gray bg=Reset +NONE
+    16..26 fg=Reset bg=Reset +NONE
+    26..32 fg=Black bg=Yellow +BOLD
+    32..34 fg=Reset bg=Reset +NONE
+    34..54 fg=LightMagenta bg=Reset +NONE
+    54..115 fg=Reset bg=Reset +NONE
+    115..138 fg=Gray bg=Reset +NONE
+    138..139 fg=DarkGray bg=Reset +NONE
+    139..140 fg=Reset bg=Reset +NONE
+15| │ 00-00 00:00  bbbb2222  STOP    Read                  git push --force origin main                               HEDGE-CRED-001 · denied│ |
+    0..1 fg=Reset bg=Reset +NONE
+    1..2 fg=DarkGray bg=Reset +NONE
+    2..16 fg=Gray bg=Reset +NONE
+    16..26 fg=Reset bg=Reset +NONE
+    26..32 fg=LightRed bg=Reset +BOLD
+    32..34 fg=Reset bg=Reset +NONE
+    34..54 fg=LightMagenta bg=Reset +NONE
+    54..115 fg=Reset bg=Reset +NONE
+    115..138 fg=Gray bg=Reset +NONE
+    138..139 fg=DarkGray bg=Reset +NONE
+    139..140 fg=Reset bg=Reset +NONE
+16| │ 00-00 00:00  bbbb2222  REDACT  prompt                e-mail address p…@x.example · messages[3].content                           masked│ |
+    0..1 fg=Reset bg=Reset +NONE
+    1..2 fg=DarkGray bg=Reset +NONE
+    2..16 fg=Gray bg=Reset +NONE
+    16..26 fg=Reset bg=Reset +NONE
+    26..32 fg=LightMagenta bg=Reset +BOLD
+    32..34 fg=Reset bg=Reset +NONE
+    34..54 fg=LightMagenta bg=Reset +NONE
+    54..132 fg=Reset bg=Reset +NONE
+    132..138 fg=Gray bg=Reset +NONE
+    138..139 fg=DarkGray bg=Reset +NONE
+    139..140 fg=Reset bg=Reset +NONE
+17| │ 00-00 00:00  aaaa1111  ok      claude-sonnet-4-5     1.0k in · 200 out                                                                 │ |
+    0..1 fg=Reset bg=Reset +NONE
+    1..2 fg=DarkGray bg=Reset +NONE
+    2..16 fg=Gray bg=Reset +NONE
+    16..26 fg=Reset bg=Reset +NONE
+    26..32 fg=LightGreen bg=Reset +NONE
+    32..34 fg=Reset bg=Reset +NONE
+    34..54 fg=LightMagenta bg=Reset +NONE
+    54..56 fg=Reset bg=Reset +NONE
+    56..136 fg=Gray bg=Reset +NONE
+    136..138 fg=Reset bg=Reset +NONE
+    138..139 fg=DarkGray bg=Reset +NONE
+    139..140 fg=Reset bg=Reset +NONE
+18| │                                                                                                                                        │ |
+    0..1 fg=Reset bg=Reset +NONE
+    1..2 fg=DarkGray bg=Reset +NONE
+    2..138 fg=Reset bg=Reset +NONE
+    138..139 fg=DarkGray bg=Reset +NONE
+    139..140 fg=Reset bg=Reset +NONE
+19| │                                                                                                                                        │ |
+    0..1 fg=Reset bg=Reset +NONE
+    1..2 fg=DarkGray bg=Reset +NONE
+    2..138 fg=Reset bg=Reset +NONE
+    138..139 fg=DarkGray bg=Reset +NONE
+    139..140 fg=Reset bg=Reset +NONE
+20| │                                                                                                                                        │ |
+    0..1 fg=Reset bg=Reset +NONE
+    1..2 fg=DarkGray bg=Reset +NONE
+    2..138 fg=Reset bg=Reset +NONE
+    138..139 fg=DarkGray bg=Reset +NONE
+    139..140 fg=Reset bg=Reset +NONE
+21| │                                                                                                                                        │ |
+    0..1 fg=Reset bg=Reset +NONE
+    1..2 fg=DarkGray bg=Reset +NONE
+    2..138 fg=Reset bg=Reset +NONE
+    138..139 fg=DarkGray bg=Reset +NONE
+    139..140 fg=Reset bg=Reset +NONE
+22| │                                                                                                                                        │ |
+    0..1 fg=Reset bg=Reset +NONE
+    1..2 fg=DarkGray bg=Reset +NONE
+    2..138 fg=Reset bg=Reset +NONE
+    138..139 fg=DarkGray bg=Reset +NONE
+    139..140 fg=Reset bg=Reset +NONE
+23| │                                                                                                                                        │ |
+    0..1 fg=Reset bg=Reset +NONE
+    1..2 fg=DarkGray bg=Reset +NONE
+    2..138 fg=Reset bg=Reset +NONE
+    138..139 fg=DarkGray bg=Reset +NONE
+    139..140 fg=Reset bg=Reset +NONE
+24| │                                                                                                                                        │ |
+    0..1 fg=Reset bg=Reset +NONE
+    1..2 fg=DarkGray bg=Reset +NONE
+    2..138 fg=Reset bg=Reset +NONE
+    138..139 fg=DarkGray bg=Reset +NONE
+    139..140 fg=Reset bg=Reset +NONE
+25| │                                                                                                                                        │ |
+    0..1 fg=Reset bg=Reset +NONE
+    1..2 fg=DarkGray bg=Reset +NONE
+    2..138 fg=Reset bg=Reset +NONE
+    138..139 fg=DarkGray bg=Reset +NONE
+    139..140 fg=Reset bg=Reset +NONE
+26| │                                                                                                                                        │ |
+    0..1 fg=Reset bg=Reset +NONE
+    1..2 fg=DarkGray bg=Reset +NONE
+    2..138 fg=Reset bg=Reset +NONE
+    138..139 fg=DarkGray bg=Reset +NONE
+    139..140 fg=Reset bg=Reset +NONE
+27| │                                                                                                                                        │ |
+    0..1 fg=Reset bg=Reset +NONE
+    1..2 fg=DarkGray bg=Reset +NONE
+    2..138 fg=Reset bg=Reset +NONE
+    138..139 fg=DarkGray bg=Reset +NONE
+    139..140 fg=Reset bg=Reset +NONE
+28| │                                                                                                                                        │ |
+    0..1 fg=Reset bg=Reset +NONE
+    1..2 fg=DarkGray bg=Reset +NONE
+    2..138 fg=Reset bg=Reset +NONE
+    138..139 fg=DarkGray bg=Reset +NONE
+    139..140 fg=Reset bg=Reset +NONE
+29| │                                                                                                                                        │ |
+    0..1 fg=Reset bg=Reset +NONE
+    1..2 fg=DarkGray bg=Reset +NONE
+    2..138 fg=Reset bg=Reset +NONE
+    138..139 fg=DarkGray bg=Reset +NONE
+    139..140 fg=Reset bg=Reset +NONE
+30| └────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘ |
+    0..1 fg=Reset bg=Reset +NONE
+    1..139 fg=DarkGray bg=Reset +NONE
+    139..140 fg=Reset bg=Reset +NONE
+31|  Bash needs your approval: git push --force origin main                                                                                    |
+    0..1 fg=Reset bg=Reset +NONE
+    1..139 fg=Yellow bg=Reset +BOLD
+    139..140 fg=Reset bg=Reset +NONE

@@ -1,0 +1,149 @@
+00| HEDGE                                                                                                              ● PROXY LIVE   00:00:00 |
+    0..1 fg=Reset bg=Reset +NONE
+    1..6 fg=Reset bg=Reset +BOLD
+    6..116 fg=Reset bg=Reset +NONE
+    116..128 fg=Reset bg=Reset +BOLD
+    128..131 fg=Reset bg=Reset +NONE
+    131..139 fg=Reset bg=Reset +DIM
+    139..140 fg=Reset bg=Reset +NONE
+01| ╱╱ YOUR AI. YOUR RULES.                                                                                       ✓ CHAIN VERIFIED · 4 records |
+    0..140 fg=Reset bg=Reset +NONE
+02|  01 OVERVIEW   02 LIVE   03 APPROVALS [1]   04 PERMISSIONS                                                                                 |
+    0..1 fg=Reset bg=Reset +NONE
+    1..14 fg=Reset bg=Reset +BOLD | REVERSED
+    14..39 fg=Reset bg=Reset +NONE
+    39..43 fg=Reset bg=Reset +BOLD
+    43..140 fg=Reset bg=Reset +NONE
+03|                                                                                                                                            |
+    0..140 fg=Reset bg=Reset +NONE
+04| ╱╱ ACTION REQUIRED                                                                                                              01 PENDING |
+    0..1 fg=Reset bg=Reset +NONE
+    1..19 fg=Reset bg=Reset +BOLD
+    19..129 fg=Reset bg=Reset +NONE
+    129..139 fg=Reset bg=Reset +BOLD
+    139..140 fg=Reset bg=Reset +NONE
+05| ┌────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐ |
+    0..140 fg=Reset bg=Reset +NONE
+06| │ HOLD   Bash  git push --force origin main                                                                                              │ |
+    0..2 fg=Reset bg=Reset +NONE
+    2..8 fg=Reset bg=Reset +BOLD
+    8..16 fg=Reset bg=Reset +NONE
+    16..44 fg=Reset bg=Reset +BOLD
+    44..140 fg=Reset bg=Reset +NONE
+07| │        HEDGE-SHELL-003 · expires in 4:12 · bbbb2222 · force push rewrites remote history                                               │ |
+    0..25 fg=Reset bg=Reset +NONE
+    25..28 fg=Reset bg=Reset +DIM
+    28..140 fg=Reset bg=Reset +NONE
+08| │                                                                                                                 [a] APPROVE   [d] DENY │ |
+    0..115 fg=Reset bg=Reset +NONE
+    115..126 fg=Reset bg=Reset +BOLD
+    126..129 fg=Reset bg=Reset +NONE
+    129..137 fg=Reset bg=Reset +BOLD
+    137..140 fg=Reset bg=Reset +NONE
+09| └────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘ |
+    0..140 fg=Reset bg=Reset +NONE
+10|                                                                                                                                            |
+    0..140 fg=Reset bg=Reset +NONE
+11| ▌ REQUESTS             ▌ BLOCKED              ▌ HELD                 ▌ FLAGGED              ▌ NEW FINDINGS         ▌ TOKENS TODAY          |
+    0..140 fg=Reset bg=Reset +NONE
+12| ▌ 4                    ▌ 1                    ▌ 1                    ▌ 0                    ▌ 1                    ▌ 0                     |
+    0..3 fg=Reset bg=Reset +NONE
+    3..23 fg=Reset bg=Reset +BOLD
+    23..26 fg=Reset bg=Reset +NONE
+    26..46 fg=Reset bg=Reset +BOLD
+    46..49 fg=Reset bg=Reset +NONE
+    49..69 fg=Reset bg=Reset +BOLD
+    69..72 fg=Reset bg=Reset +NONE
+    72..92 fg=Reset bg=Reset +BOLD | DIM
+    92..95 fg=Reset bg=Reset +NONE
+    95..115 fg=Reset bg=Reset +BOLD
+    115..118 fg=Reset bg=Reset +NONE
+    118..138 fg=Reset bg=Reset +BOLD
+    138..140 fg=Reset bg=Reset +NONE
+13| ▌                      ▌                      ▌                      ▌                      ▌                      ▌                       |
+    0..140 fg=Reset bg=Reset +NONE
+14|                                                                                                                                            |
+    0..140 fg=Reset bg=Reset +NONE
+15| ╱╱ ACTIVE SESSIONS ──────────────────────────────────────────────────────────────────────────────────────────────── 2 sessions · 0 active  |
+    0..1 fg=Reset bg=Reset +NONE
+    1..20 fg=Reset bg=Reset +BOLD
+    20..140 fg=Reset bg=Reset +NONE
+16|   SESSION     MODEL                           STARTED      STATE      REQS  TOOLS  BLOCKED   HELD  FLAGGED  FINDINGS    TOKENS  WITNESS    |
+    0..140 fg=Reset bg=Reset +NONE
+17|  ▌bbbb2222    claude-sonnet-4-5               00-00 00:00  ○ idle        3      2        1      1        0         1      3.6k   HOLD      |
+    0..2 fg=Reset bg=Reset +NONE
+    2..3 fg=Reset bg=Reset +BOLD | REVERSED
+    3..47 fg=Reset bg=Reset +REVERSED
+    47..58 fg=Reset bg=Reset +DIM | REVERSED
+    58..60 fg=Reset bg=Reset +REVERSED
+    60..66 fg=Reset bg=Reset +DIM | REVERSED
+    66..90 fg=Reset bg=Reset +REVERSED
+    90..91 fg=Reset bg=Reset +BOLD | REVERSED
+    91..97 fg=Reset bg=Reset +REVERSED
+    97..98 fg=Reset bg=Reset +BOLD | REVERSED
+    98..106 fg=Reset bg=Reset +REVERSED
+    106..107 fg=Reset bg=Reset +DIM | REVERSED
+    107..116 fg=Reset bg=Reset +REVERSED
+    116..117 fg=Reset bg=Reset +BOLD | REVERSED
+    117..129 fg=Reset bg=Reset +REVERSED
+    129..135 fg=Reset bg=Reset +BOLD | REVERSED
+    135..138 fg=Reset bg=Reset +REVERSED
+    138..140 fg=Reset bg=Reset +NONE
+18|   aaaa1111    claude-sonnet-4-5               00-00 00:00  ○ idle        1      0        0      0        0         0      1.2k  ✓ chain    |
+    0..47 fg=Reset bg=Reset +NONE
+    47..58 fg=Reset bg=Reset +DIM
+    58..60 fg=Reset bg=Reset +NONE
+    60..66 fg=Reset bg=Reset +DIM
+    66..90 fg=Reset bg=Reset +NONE
+    90..91 fg=Reset bg=Reset +DIM
+    91..97 fg=Reset bg=Reset +NONE
+    97..98 fg=Reset bg=Reset +DIM
+    98..106 fg=Reset bg=Reset +NONE
+    106..107 fg=Reset bg=Reset +DIM
+    107..116 fg=Reset bg=Reset +NONE
+    116..117 fg=Reset bg=Reset +DIM
+    117..140 fg=Reset bg=Reset +NONE
+19|                                                                                                                                            |
+    0..140 fg=Reset bg=Reset +NONE
+20| ╱╱ LIVE ACTIVITY ─────────────────────────────────────────────────────────────────────────────────────────────────────────── newest first  |
+    0..1 fg=Reset bg=Reset +NONE
+    1..18 fg=Reset bg=Reset +BOLD
+    18..140 fg=Reset bg=Reset +NONE
+21|   00-00 00:00  bbbb2222   HOLD   Bash                  git push --force origin main                               HEDGE-SHELL-003 · apr-1  |
+    0..2 fg=Reset bg=Reset +NONE
+    2..16 fg=Reset bg=Reset +DIM
+    16..26 fg=Reset bg=Reset +NONE
+    26..32 fg=Reset bg=Reset +BOLD | REVERSED
+    32..140 fg=Reset bg=Reset +NONE
+22|   00-00 00:00  bbbb2222  STOP    Read                  git push --force origin main                               HEDGE-CRED-001 · denied  |
+    0..2 fg=Reset bg=Reset +NONE
+    2..16 fg=Reset bg=Reset +DIM
+    16..26 fg=Reset bg=Reset +NONE
+    26..32 fg=Reset bg=Reset +BOLD
+    32..140 fg=Reset bg=Reset +NONE
+23|   00-00 00:00  bbbb2222  REDACT  prompt                e-mail address p…@x.example · messages[3].content                           masked  |
+    0..2 fg=Reset bg=Reset +NONE
+    2..16 fg=Reset bg=Reset +DIM
+    16..26 fg=Reset bg=Reset +NONE
+    26..32 fg=Reset bg=Reset +BOLD
+    32..140 fg=Reset bg=Reset +NONE
+24|   00-00 00:00  aaaa1111  ok      claude-sonnet-4-5     1.0k in · 200 out                                                                   |
+    0..2 fg=Reset bg=Reset +NONE
+    2..16 fg=Reset bg=Reset +DIM
+    16..140 fg=Reset bg=Reset +NONE
+25|                                                                                                                                            |
+    0..140 fg=Reset bg=Reset +NONE
+26|                                                                                                                                            |
+    0..140 fg=Reset bg=Reset +NONE
+27|                                                                                                                                            |
+    0..140 fg=Reset bg=Reset +NONE
+28|                                                                                                                                            |
+    0..140 fg=Reset bg=Reset +NONE
+29|                                                                                                                                            |
+    0..140 fg=Reset bg=Reset +NONE
+30|                                                                                                                                            |
+    0..140 fg=Reset bg=Reset +NONE
+31|  Bash needs your approval: git push --force origin main                                                                                    |
+    0..1 fg=Reset bg=Reset +NONE
+    1..139 fg=Reset bg=Reset +BOLD
+    139..140 fg=Reset bg=Reset +NONE

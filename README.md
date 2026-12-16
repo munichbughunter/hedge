@@ -158,6 +158,89 @@ Colours follow the terminal: 24-bit where it is announced
 Narrow terminals drop columns (model, client, start, tokens) and side
 panes before they cut numbers or the tape.
 
+## Themes
+
+Hedge has two looks for `hedge watch` and the command line. A theme changes
+presentation only – never a decision, an approval, the witness, an exit code
+or JSON output.
+
+| Theme | Identifier | |
+|---|---|---|
+| **Doering Night** | `doering-night` | The default. Dark stage, violet voice, framed panels. |
+| **Signature** | `signature` | Midnight blue and cream, pink `╱╱` headings, block wordmark, metric cards, amber approval card. |
+
+![hedge watch in Doering Night and Signature](docs/themes/compare-overview.svg)
+
+![hedge status in both themes](docs/themes/compare-status.svg)
+
+These pictures are generated from the real renderer with invented data
+(`docs/themes/generate.sh`). More views – Live, Approvals, Permissions,
+`hedge doctor`, small and large terminals – are in
+[docs/themes](docs/themes/README.md).
+
+### Switching
+
+```toml
+# ~/.hedge/hedge.toml – the whole section is optional
+[ui]
+theme = "signature"       # doering-night (default) | signature
+color = "auto"            # auto | truecolor | ansi256 | ansi16 | never
+branding = true           # false: no wordmark, no taglines; headings stay
+density = "comfortable"   # comfortable | compact
+```
+
+```sh
+hedge --theme signature watch          # one call (global flag, works with every command)
+hedge --theme doering-night watch
+hedge --color never status
+HEDGE_THEME=signature HEDGE_COLOR=auto hedge status
+```
+
+Precedence: `--theme` / `--color`, then `HEDGE_THEME` / `HEDGE_COLOR`, then
+`[ui]`, then the defaults above. `NO_COLOR` overrides every color setting.
+Unknown values are errors that list the valid ones; Hedge never rewrites your
+config. Existing configs without `[ui]` keep working and look as before.
+
+CLI commands pick a change up on the next call; `hedge watch` when it is
+started again. The proxy does not need a restart.
+
+### Signature design tokens
+
+| Token | HEX | Token | HEX | Token | HEX |
+|---|---|---|---|---|---|
+| `BACKGROUND` | `#141426` | `INK` | `#FFF0D8` | `BRAND_PINK` | `#FF4FA3` |
+| `SURFACE` | `#23233B` | `MUTED` | `#C9BDD0` | `BRAND_VIOLET` | `#A78BFA` |
+| `RAISED` | `#302740` | `DIM` | `#91849F` | `BRAND_INDIGO` | `#7072F5` |
+| `SELECTION` | `#3C3050` | `SUCCESS` | `#6EE7A0` | `BRAND_PURPLE` | `#A66CF7` |
+| `BORDER` | `#493A59` | `WARNING` | `#FFBF69` | `DANGER` | `#F87171` |
+
+Brand gradient (decoration only, never a status): `#7072F5` → `#A66CF7` →
+`#FF4FA3` → `#FFBF69`. Doering Night: `#08070D` background, `#F4F3F8` ink,
+`#A78BFA` accent, `#6EE7A0` / `#FBBF24` / `#F87171` for ok / waiting /
+stopped. Which component uses which token:
+[docs/themes](docs/themes/README.md#signature-design-tokens).
+
+### Terminals, small windows, accessibility
+
+- **Color depth** – `auto` uses 24-bit color when `COLORTERM` announces it,
+  256 colors when `TERM` does, otherwise the terminal's 16. With 24 bits the
+  palette is exact; with 256 the nearest color; with 16 Hedge leaves the
+  background to your terminal theme; with `never` / `NO_COLOR` it uses bold
+  and inverse. In tmux or over SSH, `--color truecolor` helps if only 256
+  colors are announced.
+- **Pipes and scripts** – piped output carries no escape codes and no
+  Signature decoration unless you force color. `--json` output is never
+  themed.
+- **Responsive** – 160+ columns: full; 120–159: standard; 90–119: compact;
+  72–89: minimal. The large wordmark, taglines and spacing give way first.
+  Connection, chain state, a waiting approval, its command and the
+  approve/deny keys always stay.
+- **Accessibility** – no security state depends on color alone: each one is
+  also a word or symbol (`HOLD`, `STOP`, `✓ CHAIN VERIFIED`, `✗ CHAIN
+  BROKEN`). Approve and deny have equal weight. Without UTF-8, Signature
+  falls back to ASCII (`//`, `-`, `#`); on light terminals its CLI lines use
+  the terminal's own colors.
+
 ## Prompts: observe, redact, block
 
 | mode      | no findings | low / medium | high (API key, IBAN, private key) |

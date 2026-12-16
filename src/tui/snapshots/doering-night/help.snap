@@ -1,0 +1,396 @@
+00| H E D G E   OVERVIEW   LIVE   APPROVALS   PERMISSIONS                                            ○ connecting  CHAIN ✓ 4 records  00:00:00 |
+    0..1 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    1..3 fg=Rgb(112, 114, 245) bg=Rgb(8, 7, 13) +BOLD
+    3..5 fg=Rgb(139, 111, 246) bg=Rgb(8, 7, 13) +BOLD
+    5..7 fg=Rgb(166, 108, 247) bg=Rgb(8, 7, 13) +BOLD
+    7..9 fg=Rgb(202, 93, 202) bg=Rgb(8, 7, 13) +BOLD
+    9..11 fg=Rgb(238, 77, 156) bg=Rgb(8, 7, 13) +BOLD
+    11..13 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    13..21 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +BOLD | UNDERLINED
+    21..24 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    24..28 fg=Rgb(166, 163, 186) bg=Rgb(8, 7, 13) +NONE
+    28..31 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    31..40 fg=Rgb(166, 163, 186) bg=Rgb(8, 7, 13) +NONE
+    40..43 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    43..54 fg=Rgb(166, 163, 186) bg=Rgb(8, 7, 13) +NONE
+    54..98 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    98..110 fg=Rgb(107, 104, 131) bg=Rgb(8, 7, 13) +NONE
+    110..112 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    112..129 fg=Rgb(110, 231, 160) bg=Rgb(8, 7, 13) +NONE
+    129..131 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    131..139 fg=Rgb(166, 163, 186) bg=Rgb(8, 7, 13) +NONE
+    139..140 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+01|                                                                                                                                            |
+    0..140 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+02| ┌ SESSIONS ─────────────────────────────────────────────────────────────────────────────────────────────────────── 2 sessions · 0 active ┐ |
+    0..1 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    1..2 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
+    2..12 fg=Rgb(167, 139, 250) bg=Rgb(8, 7, 13) +BOLD
+    12..115 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
+    115..138 fg=Rgb(166, 163, 186) bg=Rgb(8, 7, 13) +NONE
+    138..139 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
+    139..140 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+03| │ SESSION     MODEL                           STARTED      STATE      REQS  TOOLS  BLOCKED   HELD  FLAGGED  FINDINGS    TOKENS  WITNESS  │ |
+    0..1 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    1..2 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
+    2..3 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    3..10 fg=Rgb(166, 163, 186) bg=Rgb(8, 7, 13) +NONE
+    10..15 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    15..20 fg=Rgb(166, 163, 186) bg=Rgb(8, 7, 13) +NONE
+    20..47 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    47..54 fg=Rgb(166, 163, 186) bg=Rgb(8, 7, 13) +NONE
+    54..60 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    60..65 fg=Rgb(166, 163, 186) bg=Rgb(8, 7, 13) +NONE
+    65..71 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    71..75 fg=Rgb(166, 163, 186) bg=Rgb(8, 7, 13) +NONE
+    75..77 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    77..82 fg=Rgb(166, 163, 186) bg=Rgb(8, 7, 13) +NONE
+    82..84 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    84..91 fg=Rgb(166, 163, 186) bg=Rgb(8, 7, 13) +NONE
+    91..94 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    94..98 fg=Rgb(166, 163, 186) bg=Rgb(8, 7, 13) +NONE
+    98..100 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    100..107 fg=Rgb(166, 163, 186) bg=Rgb(8, 7, 13) +NONE
+    107..109 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    109..117 fg=Rgb(166, 163, 186) bg=Rgb(8, 7, 13) +NONE
+    117..121 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    121..127 fg=Rgb(166, 163, 186) bg=Rgb(8, 7, 13) +NONE
+    127..129 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    129..136 fg=Rgb(166, 163, 186) bg=Rgb(8, 7, 13) +NONE
+    136..138 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    138..139 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
+    139..140 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+04| │▌bbbb2222    claude-sonnet-4-5               00-00 00:00  ○ idle        3      2        1      1        0         1      3.6k  ✓ chain  │ |
+    0..1 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    1..2 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
+    2..3 fg=Rgb(167, 139, 250) bg=Rgb(26, 23, 38) +BOLD
+    3..15 fg=Rgb(244, 243, 248) bg=Rgb(26, 23, 38) +NONE
+    15..32 fg=Rgb(167, 139, 250) bg=Rgb(26, 23, 38) +NONE
+    32..47 fg=Rgb(244, 243, 248) bg=Rgb(26, 23, 38) +NONE
+    47..58 fg=Rgb(166, 163, 186) bg=Rgb(26, 23, 38) +NONE
+    58..60 fg=Rgb(244, 243, 248) bg=Rgb(26, 23, 38) +NONE
+    60..66 fg=Rgb(107, 104, 131) bg=Rgb(26, 23, 38) +NONE
+    66..90 fg=Rgb(244, 243, 248) bg=Rgb(26, 23, 38) +NONE
+    90..91 fg=Rgb(248, 113, 113) bg=Rgb(26, 23, 38) +BOLD
+    91..97 fg=Rgb(244, 243, 248) bg=Rgb(26, 23, 38) +NONE
+    97..98 fg=Rgb(251, 191, 36) bg=Rgb(26, 23, 38) +BOLD
+    98..106 fg=Rgb(244, 243, 248) bg=Rgb(26, 23, 38) +NONE
+    106..107 fg=Rgb(107, 104, 131) bg=Rgb(26, 23, 38) +NONE
+    107..116 fg=Rgb(244, 243, 248) bg=Rgb(26, 23, 38) +NONE
+    116..117 fg=Rgb(167, 139, 250) bg=Rgb(26, 23, 38) +BOLD
+    117..123 fg=Rgb(244, 243, 248) bg=Rgb(26, 23, 38) +NONE
+    123..127 fg=Rgb(166, 163, 186) bg=Rgb(26, 23, 38) +NONE
+    127..129 fg=Rgb(244, 243, 248) bg=Rgb(26, 23, 38) +NONE
+    129..136 fg=Rgb(110, 231, 160) bg=Rgb(26, 23, 38) +NONE
+    136..138 fg=Rgb(244, 243, 248) bg=Rgb(26, 23, 38) +NONE
+    138..139 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
+    139..140 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+05| │ aaaa1111    claude-sonnet-4-5               00-00 00:00  ○ idle        1      0        0      0        0         0      1.2k  ✓ chain  │ |
+    0..1 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    1..2 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
+    2..15 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    15..32 fg=Rgb(167, 139, 250) bg=Rgb(8, 7, 13) +NONE
+    32..47 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    47..58 fg=Rgb(166, 163, 186) bg=Rgb(8, 7, 13) +NONE
+    58..60 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    60..66 fg=Rgb(107, 104, 131) bg=Rgb(8, 7, 13) +NONE
+    66..90 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    90..91 fg=Rgb(107, 104, 131) bg=Rgb(8, 7, 13) +NONE
+    91..97 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    97..98 fg=Rgb(107, 104, 131) bg=Rgb(8, 7, 13) +NONE
+    98..106 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    106..107 fg=Rgb(107, 104, 131) bg=Rgb(8, 7, 13) +NONE
+    107..116 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    116..117 fg=Rgb(107, 104, 131) bg=Rgb(8, 7, 13) +NONE
+    117..123 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    123..127 fg=Rgb(166, 163, 186) bg=Rgb(8, 7, 13) +NONE
+    127..129 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    129..136 fg=Rgb(110, 231, 160) bg=Rgb(8, 7, 13) +NONE
+    136..138 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    138..139 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
+    139..140 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+06| │                                                                                                                                        │ |
+    0..1 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    1..2 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
+    2..138 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    138..139 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
+    139..140 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+07| │ REQUESTS        BLOCKED      ┌ KEYS ──────────────────────────────────────────────────── any key closes ┐                              │ |
+    0..1 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    1..2 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
+    2..3 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    3..32 fg=Rgb(166, 163, 186) bg=Rgb(8, 7, 13) +NONE
+    32..33 fg=Rgb(44, 40, 66) bg=Rgb(14, 12, 22) +NONE
+    33..39 fg=Rgb(167, 139, 250) bg=Rgb(14, 12, 22) +BOLD
+    39..91 fg=Rgb(44, 40, 66) bg=Rgb(14, 12, 22) +NONE
+    91..107 fg=Rgb(166, 163, 186) bg=Rgb(14, 12, 22) +NONE
+    107..108 fg=Rgb(44, 40, 66) bg=Rgb(14, 12, 22) +NONE
+    108..138 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    138..139 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
+    139..140 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+08| │ 4               1            │ 1 2 3 4 · tab     overview · live · approvals · permissions              │                              │ |
+    0..1 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    1..2 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
+    2..3 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    3..19 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +BOLD
+    19..32 fg=Rgb(248, 113, 113) bg=Rgb(8, 7, 13) +BOLD
+    32..33 fg=Rgb(44, 40, 66) bg=Rgb(14, 12, 22) +NONE
+    33..52 fg=Rgb(244, 243, 248) bg=Rgb(14, 12, 22) +BOLD
+    52..93 fg=Rgb(166, 163, 186) bg=Rgb(14, 12, 22) +NONE
+    93..107 fg=Reset bg=Rgb(14, 12, 22) +NONE
+    107..108 fg=Rgb(44, 40, 66) bg=Rgb(14, 12, 22) +NONE
+    108..138 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    138..139 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
+    139..140 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+09| └──────────────────────────────│ ↑ ↓ · j k         move the selection                                     │──────────────────────────────┘ |
+    0..1 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    1..32 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
+    32..33 fg=Rgb(44, 40, 66) bg=Rgb(14, 12, 22) +NONE
+    33..52 fg=Rgb(244, 243, 248) bg=Rgb(14, 12, 22) +BOLD
+    52..70 fg=Rgb(166, 163, 186) bg=Rgb(14, 12, 22) +NONE
+    70..107 fg=Reset bg=Rgb(14, 12, 22) +NONE
+    107..108 fg=Rgb(44, 40, 66) bg=Rgb(14, 12, 22) +NONE
+    108..139 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
+    139..140 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+10| ┌ LIVE ────────────────────────│ pgup pgdn · g G   jump                                                   │──────────────── newest first ┐ |
+    0..1 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    1..2 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
+    2..8 fg=Rgb(167, 139, 250) bg=Rgb(8, 7, 13) +BOLD
+    8..32 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
+    32..33 fg=Rgb(44, 40, 66) bg=Rgb(14, 12, 22) +NONE
+    33..52 fg=Rgb(244, 243, 248) bg=Rgb(14, 12, 22) +BOLD
+    52..56 fg=Rgb(166, 163, 186) bg=Rgb(14, 12, 22) +NONE
+    56..107 fg=Reset bg=Rgb(14, 12, 22) +NONE
+    107..108 fg=Rgb(44, 40, 66) bg=Rgb(14, 12, 22) +NONE
+    108..124 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
+    124..138 fg=Rgb(166, 163, 186) bg=Rgb(8, 7, 13) +NONE
+    138..139 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
+    139..140 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+11| │ 00-00 00:00  bbbb2222  held  │ enter             open the selected session in live                      │       HEDGE-SHELL-003 · apr-1│ |
+    0..1 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    1..2 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
+    2..16 fg=Rgb(166, 163, 186) bg=Rgb(8, 7, 13) +NONE
+    16..26 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    26..32 fg=Rgb(251, 191, 36) bg=Rgb(8, 7, 13) +NONE
+    32..33 fg=Rgb(44, 40, 66) bg=Rgb(14, 12, 22) +NONE
+    33..52 fg=Rgb(244, 243, 248) bg=Rgb(14, 12, 22) +BOLD
+    52..85 fg=Rgb(166, 163, 186) bg=Rgb(14, 12, 22) +NONE
+    85..107 fg=Reset bg=Rgb(14, 12, 22) +NONE
+    107..108 fg=Rgb(44, 40, 66) bg=Rgb(14, 12, 22) +NONE
+    108..115 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    115..138 fg=Rgb(166, 163, 186) bg=Rgb(8, 7, 13) +NONE
+    138..139 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
+    139..140 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+12| │ 00-00 00:00  bbbb2222  STOP  │ ← → · h l         live: switch session · permissions: switch group       │       HEDGE-CRED-001 · denied│ |
+    0..1 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    1..2 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
+    2..16 fg=Rgb(166, 163, 186) bg=Rgb(8, 7, 13) +NONE
+    16..26 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    26..32 fg=Rgb(248, 113, 113) bg=Rgb(8, 7, 13) +BOLD
+    32..33 fg=Rgb(44, 40, 66) bg=Rgb(14, 12, 22) +NONE
+    33..52 fg=Rgb(244, 243, 248) bg=Rgb(14, 12, 22) +BOLD
+    52..100 fg=Rgb(166, 163, 186) bg=Rgb(14, 12, 22) +NONE
+    100..107 fg=Reset bg=Rgb(14, 12, 22) +NONE
+    107..108 fg=Rgb(44, 40, 66) bg=Rgb(14, 12, 22) +NONE
+    108..115 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    115..138 fg=Rgb(166, 163, 186) bg=Rgb(8, 7, 13) +NONE
+    138..139 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
+    139..140 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+13| │ 00-00 00:00  bbbb2222  REDACT│ n · N             live: next / previous decision on the tape             │                        masked│ |
+    0..1 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    1..2 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
+    2..16 fg=Rgb(166, 163, 186) bg=Rgb(8, 7, 13) +NONE
+    16..26 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    26..32 fg=Rgb(167, 139, 250) bg=Rgb(8, 7, 13) +BOLD
+    32..33 fg=Rgb(44, 40, 66) bg=Rgb(14, 12, 22) +NONE
+    33..52 fg=Rgb(244, 243, 248) bg=Rgb(14, 12, 22) +BOLD
+    52..94 fg=Rgb(166, 163, 186) bg=Rgb(14, 12, 22) +NONE
+    94..107 fg=Reset bg=Rgb(14, 12, 22) +NONE
+    107..108 fg=Rgb(44, 40, 66) bg=Rgb(14, 12, 22) +NONE
+    108..132 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    132..138 fg=Rgb(166, 163, 186) bg=Rgb(8, 7, 13) +NONE
+    138..139 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
+    139..140 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+14| │ 00-00 00:00  aaaa1111  ok    │ f                 live: all · alerts · decisions · approvals             │                              │ |
+    0..1 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    1..2 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
+    2..16 fg=Rgb(166, 163, 186) bg=Rgb(8, 7, 13) +NONE
+    16..26 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    26..32 fg=Rgb(110, 231, 160) bg=Rgb(8, 7, 13) +NONE
+    32..33 fg=Rgb(44, 40, 66) bg=Rgb(14, 12, 22) +NONE
+    33..52 fg=Rgb(244, 243, 248) bg=Rgb(14, 12, 22) +BOLD
+    52..94 fg=Rgb(166, 163, 186) bg=Rgb(14, 12, 22) +NONE
+    94..107 fg=Reset bg=Rgb(14, 12, 22) +NONE
+    107..108 fg=Rgb(44, 40, 66) bg=Rgb(14, 12, 22) +NONE
+    108..136 fg=Rgb(166, 163, 186) bg=Rgb(8, 7, 13) +NONE
+    136..138 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    138..139 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
+    139..140 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+15| │                              │ esc               back · clear the filter                                │                              │ |
+    0..1 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    1..2 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
+    2..32 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    32..33 fg=Rgb(44, 40, 66) bg=Rgb(14, 12, 22) +NONE
+    33..52 fg=Rgb(244, 243, 248) bg=Rgb(14, 12, 22) +BOLD
+    52..75 fg=Rgb(166, 163, 186) bg=Rgb(14, 12, 22) +NONE
+    75..107 fg=Reset bg=Rgb(14, 12, 22) +NONE
+    107..108 fg=Rgb(44, 40, 66) bg=Rgb(14, 12, 22) +NONE
+    108..138 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    138..139 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
+    139..140 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+16| │                              │ a                 approve the request shown in the bar (asks y)          │                              │ |
+    0..1 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    1..2 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
+    2..32 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    32..33 fg=Rgb(44, 40, 66) bg=Rgb(14, 12, 22) +NONE
+    33..52 fg=Rgb(244, 243, 248) bg=Rgb(14, 12, 22) +BOLD
+    52..97 fg=Rgb(166, 163, 186) bg=Rgb(14, 12, 22) +NONE
+    97..107 fg=Reset bg=Rgb(14, 12, 22) +NONE
+    107..108 fg=Rgb(44, 40, 66) bg=Rgb(14, 12, 22) +NONE
+    108..138 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    138..139 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
+    139..140 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+17| │                              │ d                 deny the request shown in the bar                      │                              │ |
+    0..1 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    1..2 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
+    2..32 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    32..33 fg=Rgb(44, 40, 66) bg=Rgb(14, 12, 22) +NONE
+    33..52 fg=Rgb(244, 243, 248) bg=Rgb(14, 12, 22) +BOLD
+    52..85 fg=Rgb(166, 163, 186) bg=Rgb(14, 12, 22) +NONE
+    85..107 fg=Reset bg=Rgb(14, 12, 22) +NONE
+    107..108 fg=Rgb(44, 40, 66) bg=Rgb(14, 12, 22) +NONE
+    108..138 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    138..139 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
+    139..140 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+18| │                              │ /                 filter by session, client, model, tool, rule           │                              │ |
+    0..1 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    1..2 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
+    2..32 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    32..33 fg=Rgb(44, 40, 66) bg=Rgb(14, 12, 22) +NONE
+    33..52 fg=Rgb(244, 243, 248) bg=Rgb(14, 12, 22) +BOLD
+    52..96 fg=Rgb(166, 163, 186) bg=Rgb(14, 12, 22) +NONE
+    96..107 fg=Reset bg=Rgb(14, 12, 22) +NONE
+    107..108 fg=Rgb(44, 40, 66) bg=Rgb(14, 12, 22) +NONE
+    108..138 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    138..139 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
+    139..140 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+19| │                              │ ?                 this help                                              │                              │ |
+    0..1 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    1..2 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
+    2..32 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    32..33 fg=Rgb(44, 40, 66) bg=Rgb(14, 12, 22) +NONE
+    33..52 fg=Rgb(244, 243, 248) bg=Rgb(14, 12, 22) +BOLD
+    52..61 fg=Rgb(166, 163, 186) bg=Rgb(14, 12, 22) +NONE
+    61..107 fg=Reset bg=Rgb(14, 12, 22) +NONE
+    107..108 fg=Rgb(44, 40, 66) bg=Rgb(14, 12, 22) +NONE
+    108..138 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    138..139 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
+    139..140 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+20| │                              │ q · ctrl-c        quit (hedge keeps running)                             │                              │ |
+    0..1 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    1..2 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
+    2..32 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    32..33 fg=Rgb(44, 40, 66) bg=Rgb(14, 12, 22) +NONE
+    33..52 fg=Rgb(244, 243, 248) bg=Rgb(14, 12, 22) +BOLD
+    52..78 fg=Rgb(166, 163, 186) bg=Rgb(14, 12, 22) +NONE
+    78..107 fg=Reset bg=Rgb(14, 12, 22) +NONE
+    107..108 fg=Rgb(44, 40, 66) bg=Rgb(14, 12, 22) +NONE
+    108..138 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    138..139 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
+    139..140 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+21| │                              │                                                                          │                              │ |
+    0..1 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    1..2 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
+    2..32 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    32..33 fg=Rgb(44, 40, 66) bg=Rgb(14, 12, 22) +NONE
+    33..52 fg=Rgb(244, 243, 248) bg=Rgb(14, 12, 22) +BOLD
+    52..107 fg=Reset bg=Rgb(14, 12, 22) +NONE
+    107..108 fg=Rgb(44, 40, 66) bg=Rgb(14, 12, 22) +NONE
+    108..138 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    138..139 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
+    139..140 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+22| │                              │                   WAITING waits for you · DENIED and BLOCKED did not run │                              │ |
+    0..1 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    1..2 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
+    2..32 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    32..33 fg=Rgb(44, 40, 66) bg=Rgb(14, 12, 22) +NONE
+    33..52 fg=Rgb(244, 243, 248) bg=Rgb(14, 12, 22) +BOLD
+    52..106 fg=Rgb(166, 163, 186) bg=Rgb(14, 12, 22) +NONE
+    106..107 fg=Reset bg=Rgb(14, 12, 22) +NONE
+    107..108 fg=Rgb(44, 40, 66) bg=Rgb(14, 12, 22) +NONE
+    108..138 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    138..139 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
+    139..140 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+23| │                              │                   MASKED was sent without the secret · FLAGGED ran       │                              │ |
+    0..1 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    1..2 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
+    2..32 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    32..33 fg=Rgb(44, 40, 66) bg=Rgb(14, 12, 22) +NONE
+    33..52 fg=Rgb(244, 243, 248) bg=Rgb(14, 12, 22) +BOLD
+    52..100 fg=Rgb(166, 163, 186) bg=Rgb(14, 12, 22) +NONE
+    100..107 fg=Reset bg=Rgb(14, 12, 22) +NONE
+    107..108 fg=Rgb(44, 40, 66) bg=Rgb(14, 12, 22) +NONE
+    108..138 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    138..139 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
+    139..140 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+24| │                              └──────────────────────────────────────────────────────────────────────────┘                              │ |
+    0..1 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    1..2 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
+    2..32 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    32..108 fg=Rgb(44, 40, 66) bg=Rgb(14, 12, 22) +NONE
+    108..138 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    138..139 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
+    139..140 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+25| │                                                                                                                                        │ |
+    0..1 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    1..2 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
+    2..138 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    138..139 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
+    139..140 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+26| │                                                                                                                                        │ |
+    0..1 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    1..2 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
+    2..138 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    138..139 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
+    139..140 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+27| │                                                                                                                                        │ |
+    0..1 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    1..2 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
+    2..138 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    138..139 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
+    139..140 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+28| │                                                                                                                                        │ |
+    0..1 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    1..2 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
+    2..138 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    138..139 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
+    139..140 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+29| │                                                                                                                                        │ |
+    0..1 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    1..2 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
+    2..138 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    138..139 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
+    139..140 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+30| └────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘ |
+    0..1 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    1..139 fg=Rgb(44, 40, 66) bg=Rgb(8, 7, 13) +NONE
+    139..140 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+31|  ↑↓ select   ↵ open session   a/d approve/deny   f alerts only   / filter   1-4 tabs   ? help   q quit                                     |
+    0..2 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE
+    2..4 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +BOLD
+    4..14 fg=Rgb(166, 163, 186) bg=Rgb(8, 7, 13) +NONE
+    14..15 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +BOLD
+    15..31 fg=Rgb(166, 163, 186) bg=Rgb(8, 7, 13) +NONE
+    31..34 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +BOLD
+    34..50 fg=Rgb(166, 163, 186) bg=Rgb(8, 7, 13) +NONE
+    50..51 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +BOLD
+    51..66 fg=Rgb(166, 163, 186) bg=Rgb(8, 7, 13) +NONE
+    66..67 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +BOLD
+    67..77 fg=Rgb(166, 163, 186) bg=Rgb(8, 7, 13) +NONE
+    77..80 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +BOLD
+    80..88 fg=Rgb(166, 163, 186) bg=Rgb(8, 7, 13) +NONE
+    88..89 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +BOLD
+    89..97 fg=Rgb(166, 163, 186) bg=Rgb(8, 7, 13) +NONE
+    97..98 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +BOLD
+    98..106 fg=Rgb(166, 163, 186) bg=Rgb(8, 7, 13) +NONE
+    106..140 fg=Rgb(244, 243, 248) bg=Rgb(8, 7, 13) +NONE

@@ -10,7 +10,7 @@ use std::io::{IsTerminal, Read};
 use std::path::Path;
 use std::time::{Duration, Instant};
 
-use colored::Colorize;
+use crate::ui::Paint;
 use serde_json::Value;
 
 use super::{Control, Remote, Result, fail, human_count, human_duration, load_or_hint, ok, pad};
@@ -34,16 +34,16 @@ fn row(mark: &str, label: &str, text: impl std::fmt::Display) {
 }
 
 fn note(label: &str, text: impl std::fmt::Display) {
-    row(&"·".dimmed().to_string(), label, text);
+    row(&"·".quiet().to_string(), label, text);
 }
 
 fn warn(label: &str, text: impl std::fmt::Display) {
-    row(&"!".yellow().bold().to_string(), label, text);
+    row(&"!".warn().strong().to_string(), label, text);
 }
 
 /// Die Zeile mit dem Befehl, der das Problem behebt.
 fn fix(text: &str) {
-    println!("  {}→ {}", " ".repeat(17), text.cyan());
+    println!("  {}→ {}", " ".repeat(17), text.command());
 }
 
 /// Ein Problem mit Abhilfe ausgeben und 1 liefern.
@@ -129,7 +129,7 @@ pub(super) async fn enable(config_path: &Path, opts: EnableOpts, upgrade: bool) 
         println!(
             "  {}`hedge presidio enable` runs a local container. To check the external one: {}",
             " ".repeat(16),
-            "hedge presidio status".cyan()
+            "hedge presidio status".command()
         );
         println!();
         return Ok(1);
@@ -276,7 +276,7 @@ pub(super) async fn enable(config_path: &Path, opts: EnableOpts, upgrade: bool) 
             };
             row(&fail(), "ready", reason);
             for line in sidecar.last_log_lines(8).await {
-                println!("  {}{}", " ".repeat(16), line.dimmed());
+                println!("  {}{}", " ".repeat(16), line.quiet());
             }
             fix("hedge presidio logs");
             println!();
@@ -380,7 +380,7 @@ pub(super) async fn enable(config_path: &Path, opts: EnableOpts, upgrade: bool) 
             "hedge",
             format!(
                 "is not running – {} starts it, and presidio with it",
-                "hedge on".cyan()
+                "hedge on".command()
             ),
         ),
     }
@@ -391,13 +391,13 @@ pub(super) async fn enable(config_path: &Path, opts: EnableOpts, upgrade: bool) 
     if !after.presidio.enforce {
         println!(
             "  See what it finds in real traffic with {} and {}, try a text with",
-            "hedge report".cyan(),
-            "hedge watch".cyan()
+            "hedge report".command(),
+            "hedge watch".command()
         );
         println!(
             "  {}, then set {} in the config.",
-            "hedge presidio test \"<text>\"".cyan(),
-            "[presidio] enforce = true".cyan()
+            "hedge presidio test \"<text>\"".command(),
+            "[presidio] enforce = true".command()
         );
     }
     println!();
@@ -492,7 +492,7 @@ pub(super) async fn disable(config_path: &Path, remove: bool) -> Result<i32> {
                         println!(
                             "  {}delete it with {}",
                             " ".repeat(16),
-                            "hedge presidio disable --remove".cyan()
+                            "hedge presidio disable --remove".command()
                         );
                     }
                     Err(p) => return Ok(stop("container", &p)),
@@ -514,10 +514,10 @@ pub(super) async fn disable(config_path: &Path, remove: bool) -> Result<i32> {
 
 fn state_mark(state: &str) -> String {
     match state {
-        "ready" => format!("{} {}", "●".green(), "ready".green().bold()),
-        "starting" => format!("{} {}", "◌".yellow(), "starting".yellow().bold()),
-        "unavailable" => format!("{} {}", "○".red(), "unavailable".red().bold()),
-        other => format!("{} {}", "○".dimmed(), other.dimmed()),
+        "ready" => format!("{} {}", "●".good(), "ready".good().strong()),
+        "starting" => format!("{} {}", "◌".warn(), "starting".warn().strong()),
+        "unavailable" => format!("{} {}", "○".bad(), "unavailable".bad().strong()),
+        other => format!("{} {}", "○".quiet(), other.quiet()),
     }
 }
 
@@ -554,7 +554,7 @@ pub(super) fn one_line(p: &Value) -> Option<String> {
         if n("unscanned_requests") > 0 {
             line.push_str(
                 &format!(" · {} requests unchecked", n("unscanned_requests"))
-                    .yellow()
+                    .warn()
                     .to_string(),
             );
         }
@@ -586,7 +586,7 @@ pub(super) async fn status(config_path: &Path, remote: Remote, json: bool) -> Re
             println!();
             match one_line(&p) {
                 Some(line) => println!("  presidio    {line}"),
-                None => println!("  presidio    {}", "off on that hedge".dimmed()),
+                None => println!("  presidio    {}", "off on that hedge".quiet()),
             }
             if let Some(hint) = p["hint"].as_str() {
                 fix(hint);
@@ -609,10 +609,10 @@ pub(super) async fn status(config_path: &Path, remote: Remote, json: bool) -> Re
             return Ok(0);
         }
         println!();
-        println!("  presidio    {}", "off".dimmed());
+        println!("  presidio    {}", "off".quiet());
         println!(
             "              names and phone numbers are not detected. Switch it on: {}",
-            "hedge presidio enable".cyan()
+            "hedge presidio enable".command()
         );
         println!();
         return Ok(0);
@@ -657,15 +657,15 @@ pub(super) async fn status(config_path: &Path, remote: Remote, json: bool) -> Re
                         container_line = Some(format!(
                             "{CONTAINER} · {} · {}",
                             if c.running() {
-                                c.status.green().to_string()
+                                c.status.good().to_string()
                             } else {
-                                c.status.red().to_string()
+                                c.status.bad().to_string()
                             },
                             c.image
                         ));
                     }
                     Ok(None) => {
-                        container_line = Some("does not exist".red().to_string());
+                        container_line = Some("does not exist".bad().to_string());
                         hint.get_or_insert("hedge presidio enable".into());
                     }
                     Err(problem) => container_line = Some(problem.reason),
@@ -718,7 +718,7 @@ pub(super) async fn status(config_path: &Path, remote: Remote, json: bool) -> Re
         state_mark(&state),
         if live.is_none() {
             "   (hedge is not running; asked presidio directly)"
-                .dimmed()
+                .quiet()
                 .to_string()
         } else {
             String::new()
@@ -738,7 +738,7 @@ pub(super) async fn status(config_path: &Path, remote: Remote, json: bool) -> Re
         } else {
             "(external, managed = false)"
         }
-        .dimmed()
+        .quiet()
     );
     if let Some(line) = container_line {
         println!("  container   {line}");
@@ -758,7 +758,7 @@ pub(super) async fn status(config_path: &Path, remote: Remote, json: bool) -> Re
     println!(
         "  languages   {}  {}",
         p.languages().join(", "),
-        "(the first one is used when a text's language is unclear)".dimmed()
+        "(the first one is used when a text's language is unclear)".quiet()
     );
     println!(
         "  looks for   {}  in: {}",
@@ -850,7 +850,7 @@ pub(super) async fn test(
     println!();
     println!(
         "  language    {}{}   {} ms",
-        report.language.bold(),
+        report.language.strong(),
         if language.is_some() {
             ""
         } else if cfg.presidio.languages().len() > 1 {
@@ -861,7 +861,7 @@ pub(super) async fn test(
         report.duration_ms
     );
     if report.hits.is_empty() {
-        println!("  findings    {}", "none".dimmed());
+        println!("  findings    {}", "none".quiet());
     }
     let width = report
         .hits
@@ -876,25 +876,25 @@ pub(super) async fn test(
             .map(|c| if c.is_control() { ' ' } else { c })
             .collect();
         let verdict = match h.dropped {
-            None => "reported".green().to_string(),
+            None => "reported".good().to_string(),
             Some("below_threshold") => format!(
                 "not reported: below the threshold of {:.2}",
                 report.threshold
             )
-            .dimmed()
+            .quiet()
             .to_string(),
             Some("single_word") => {
                 "not reported: a single word without a title (single_names = true reports these)"
-                    .dimmed()
+                    .quiet()
                     .to_string()
             }
             Some(_) => "not reported: does not look like a name"
-                .dimmed()
+                .quiet()
                 .to_string(),
         };
         println!(
             "  {}  {}  {:.2}  {verdict}",
-            pad(&super::truncate(&matched, width), width).bold(),
+            pad(&super::truncate(&matched, width), width).strong(),
             pad(describe_kind(h.kind), 20),
             h.score
         );
@@ -932,7 +932,7 @@ pub(super) async fn test(
             report.threshold,
             findings_line(&cfg)
         )
-        .dimmed()
+        .quiet()
     );
     println!();
     Ok(0)
@@ -990,7 +990,7 @@ pub(super) async fn doctor(cfg: &Config) -> usize {
             label,
             format!(
                 "off – names and phone numbers are not detected ({})",
-                "hedge presidio enable".cyan()
+                "hedge presidio enable".command()
             ),
         );
         return 0;
@@ -1182,7 +1182,6 @@ mod tests {
 
     #[test]
     fn one_line_reads_old_and_new_status() {
-        colored::control::set_override(false);
         assert_eq!(one_line(&json!(false)), None);
         assert_eq!(one_line(&json!(true)).as_deref(), Some("on"));
         assert_eq!(one_line(&json!({"enabled": false, "state": "off"})), None);
